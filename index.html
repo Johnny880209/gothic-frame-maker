@@ -123,7 +123,7 @@ body:not([data-tab=frame]) .f,body:not([data-tab=text]) .t,body:not([data-tab=ph
     <div class="sw" id="fcol"></div>
     <div class="row" id="finish"></div>
     <label class="sl">Opacity<input id="fop" type="range" min="5" max="100"></label>
-    <div class="row"><button id="flip" aria-pressed="false">Mirror</button><button id="svg">Save SVG</button></div>
+    <div class="row"><button id="flip" aria-pressed="false">Mirror</button><button id="reset">Reset</button></div>
   </section>
   <div class="stage" id="stage">
     <canvas id="cv" width="1080" height="1350" tabindex="0" aria-label="Your image. Drag to move the photo or text; arrow keys nudge the selected text, plus and minus resize it, square brackets rotate it."></canvas>
@@ -192,7 +192,7 @@ const MOODS = { none: 'Original', noir: 'Noir', ash: 'Ash', crypt: 'Crypt', wine
 const FIN = { ink: 'Engraved', bitmap: 'Bitmap', glow: 'Glow' };
 const text = (o = {}) => ({ s: 'Memento Mori', font: 'UnifrakturCook', color: '#efe9e4', size: 102, space: 0, rot: 0, x: .5, y: .745, ...o });
 let S = { frame: 'nocturne', fop: 100, fcol: '#efe9e4', finish: 'ink', flip: false, ratio: '4:5', mood: 'noir', zoom: 100, px: .5, py: .5, grain: 25, vig: 45, texts: [text()], sel: 0 };
-const KEY = 'gothmaker1';
+const FIRST = JSON.stringify(S), KEY = 'gothmaker1';
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.texts) S = { ...S, ...o, texts: o.texts.map(t => ({ ...t, space: 0 })) }; } catch {}
 
 /* undo: one step per gesture */
@@ -312,7 +312,7 @@ const list = () => { // one button per text, so any of them is a click away
   const a = Object.assign(document.createElement('button'), { id: 'addt', textContent: '+ Add text', onclick: () => addText() });
   $('tlist').replaceChildren(...S.texts.map((t, i) => { const b = document.createElement('button'), s = t.s.replace(/\s+/g, ' ').trim(); b.textContent = s.length > 16 ? s.slice(0, 15) + '…' : s || 'Empty'; press(b, i === S.sel); b.onclick = () => { S.sel = i; ui = true; sync(); }; return b; }), a); };
 $('txt').oninput = e => { if (!cur()) { S.texts.push(text({ s: '' })); S.sel = S.texts.length - 1; } cur().s = e.target.value; ui = true; list(); draw(); }; $('txt').onchange = () => { commit(); sync(); };
-syncs.push(() => { const v = cur()?.s ?? ''; if ($('txt').value !== v) $('txt').value = v; $('delt').disabled = $('dupt').disabled = $('shd').disabled = !cur(); press($('shd'), !!cur() && cur().shadow !== false); list(); press($('flip'), S.flip); $('svg').disabled = S.frame === 'none'; });
+syncs.push(() => { const v = cur()?.s ?? ''; if ($('txt').value !== v) $('txt').value = v; $('delt').disabled = $('dupt').disabled = $('shd').disabled = !cur(); press($('shd'), !!cur() && cur().shadow !== false); list(); press($('flip'), S.flip); });
 $('flip').onclick = () => { S.flip = !S.flip; commit(); sync(); };
 const free = () => [.45, .32, .6, .22, .52, .38, .7, .85].find(y => S.texts.every(t => Math.abs(t.y - y) > .065)) ?? .3 + Math.random() * .4;
 const insert = t => { S.texts.push(t); S.sel = S.texts.length - 1; ui = true; commit(); sync(); $('txt').focus({ preventScroll: true }); $('txt').select(); };
@@ -390,7 +390,8 @@ $('holdsh').onclick = async () => { try { await navigator.share({ files: [fileOf
 $('holdx').onclick = () => $('hold').close();
 const busy = async (b, fn) => { b.disabled = true; try { await fn(); } catch (e) { if (e?.name !== 'AbortError') say('That didn’t go through. Please try again.', 1); } b.disabled = false; draw(); };
 $('save').onclick = () => busy($('save'), async () => { const b = await png(); await (phone || inApp ? hold(b) : out(b, 'gothic-frame.png')); });
-$('svg').onclick = () => busy($('svg'), async () => { const f = frameD(S.frame, RATIO[S.ratio]); await out(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f.vb.join(' ')}"><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${f.vb[0]}" height="${f.vb[1]}">${f.layers.map(([t, d]) => `<path fill="${t === 'b' ? '#000' : '#fff'}" d="${d}"/>`).join('')}</mask><rect width="${f.vb[0]}" height="${f.vb[1]}" fill="${S.fcol === 'silver' ? '#c9ccd4' : S.fcol}" opacity="${S.fop / 100}" mask="url(#m)"/></svg>`], { type: 'image/svg+xml' }), S.frame + '.svg'); });
+// back to the opening look; the visitor's photo stays, and Undo brings everything back
+$('reset').onclick = () => { S = JSON.parse(FIRST); ui = false; commit(); sync(); say('Everything is reset. Undo brings it back.', 1); };
 $('share').hidden = !canShare || phone;
 $('share').onclick = () => busy($('share'), async () => { await navigator.share({ files: [fileOf(await png())] }); });
 
