@@ -89,17 +89,28 @@ input[type=text],textarea{width:100%;min-height:48px;background:#111012;border:1
 dialog{background:#0b0a0b;color:var(--ink);border:1px solid var(--line);padding:16px;max-width:min(92vw,460px);text-align:center}
 dialog::backdrop{background:rgba(0,0,0,.86)}dialog img{display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;-webkit-touch-callout:default}dialog p{margin:0 0 12px}
 @media(max-width:1120px) and (min-width:861px){.app{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.stage{grid-column:1;grid-row:1/3}.f{grid-column:2;grid-row:1}.side{grid-column:2;grid-row:2}}
+/* phones: one fixed screen; only the open panel scrolls */
 @media(max-width:860px){
-header{padding:22px 16px 12px}#orn{max-width:330px;margin-block:6px 2px}header p{font-size:18px}
-.app{grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 24px}
-.stage{order:-1;top:0;z-index:3;padding:10px 16px;gap:8px;background:#060607;border-block:1px solid var(--line)}
-#cv{max-height:44vh;box-shadow:none}.stage p{display:none}.acts{gap:6px}.acts button{padding-inline:12px}
-.p{border-width:0 0 1px;padding:18px 16px}.side{gap:0}
-body[data-tab=frame] :is(.t,.ph),body[data-tab=text] :is(.f,.ph),body[data-tab=photo] :is(.f,.t){display:none}
-.frames{grid-template-columns:repeat(4,minmax(0,1fr))}.sw button,input[type=color]{width:44px;height:44px}
-.tabs{position:sticky;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);background:#0b0a0b;border-top:1px solid var(--line)}
-.tabs button{min-height:54px;border:0;border-radius:0;font-weight:600}
+html,body{overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0 0 auto;height:100vh;height:var(--vh,100dvh);display:flex;flex-direction:column}
+header{flex:none;padding:10px 16px 8px}h1{font-size:30px}#orn,header p{display:none}
+.app{flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;padding:0;margin:0;width:100%;align-items:stretch}
+.stage{position:static;grid-row:1;grid-column:1;padding:8px 16px 10px;gap:8px;background:#060607;border-block:1px solid var(--line)}
+#cv{max-height:calc(var(--vh,100dvh)*.42);box-shadow:none}.stage p{display:none}.acts{gap:6px}.acts button{padding-inline:12px}
+.side{display:contents}
+.p{grid-row:2;grid-column:1;align-content:start;grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0;padding:14px 16px 22px;background:#080809}
+.p h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body:not([data-tab=frame]) .f,body:not([data-tab=text]) .t,body:not([data-tab=photo]) .ph,body[data-tab=copy] .app,body:not([data-tab=copy]) .more{display:none}
+.more{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line)}
+.frames{display:flex;overflow-x:auto;gap:10px;margin:0 -16px;padding:3px 16px 8px;scroll-padding:16px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.frames button,.frames button[data-v=none]{flex:0 0 78px;scroll-snap-align:start}.frames button[data-v=none]{align-self:stretch;margin-bottom:26px}
+.sw button,input[type=color]{width:44px;height:44px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#0b0a0b;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs button{min-height:54px;border:0;border-radius:0;font-weight:600;padding:6px 2px}
+.kb header,.kb .tabs,.kb .acts{display:none}
 }
+@media(max-width:860px) and (min-height:800px){#orn{display:block;max-width:270px;margin:4px auto 0}}
+@media(max-width:860px) and (orientation:landscape) and (max-height:520px){header{display:none}.app{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr)}.stage{align-content:center;border-block:0}.p{grid-row:1;grid-column:2}#cv{max-height:calc(var(--vh,100dvh) - 130px)}.tabs button{min-height:44px}}
 </style>
 <header>
   <h1>Gothic frame maker</h1>
@@ -142,7 +153,6 @@ body[data-tab=frame] :is(.t,.ph),body[data-tab=text] :is(.f,.ph),body[data-tab=p
       <label class="sl">Vignette<input id="vig" type="range" min="0" max="100"></label>
     </section>
   </div>
-  <nav class="tabs" aria-label="Tools"><button data-t="frame">Frame</button><button data-t="text">Text</button><button data-t="photo">Photo</button></nav>
 </main>
 <style>
 .uni{background:#0b0a0b;border-block:1px solid var(--line)}
@@ -152,8 +162,9 @@ body[data-tab=frame] :is(.t,.ph),body[data-tab=text] :is(.f,.ph),body[data-tab=p
 #uout span{font:27px/1.3 "Cambria Math","STIX Two Math","Noto Sans Math",serif;overflow-wrap:anywhere}
 #uout button{flex:none;min-width:92px}
 footer{background:rgba(6,6,7,.8);padding:30px 20px 40px;text-align:center;font-size:17px}footer p{margin:0 auto 6px;max-width:62ch}footer .by{font-size:24px;margin-bottom:2px}footer .by+p{margin-bottom:18px}footer a{overflow-wrap:anywhere;color:inherit;text-underline-offset:3px}
-@media(max-width:860px){.uni>div{grid-template-columns:minmax(0,1fr);padding:32px 16px 36px}.uni h2{font-size:34px}#uout span{font-size:23px}}
+@media(max-width:860px){.uni{border-top:0}.uni>div{grid-template-columns:minmax(0,1fr);padding:22px 16px 26px;gap:14px}.uni h2{font-size:34px}#uout span{font-size:23px}}
 </style>
+<div class="more">
 <section class="uni"><div>
   <div><h2>Gothic font generator</h2>
   <p>Type anything, then copy and paste the gothic text. It works in bios, captions and usernames. Some apps and screen readers can’t read these letters, so keep important words plain.</p>
@@ -166,6 +177,8 @@ footer{background:rgba(6,6,7,.8);padding:30px 20px 40px;text-align:center;font-s
   <p>This is a free, non-commercial project. Your photos and text stay in your browser and are never uploaded to or stored on a server.</p>
   <p>Fonts are used under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
 </footer>
+</div>
+<nav class="tabs" aria-label="Tools"><button data-t="frame">Frame</button><button data-t="text">Text</button><button data-t="photo">Photo</button><button data-t="copy">Copy font</button></nav>
 <dialog id="hold"><img id="holdimg" alt="Your finished image"><p>Press and hold the image to save it.</p><button id="holdx">Close</button></dialog>
 <script src="sample.js"></script>
 <script src="frames.js"></script>
@@ -276,6 +289,9 @@ const press = (el, on) => el.setAttribute('aria-pressed', on);
 const group = (id, items, get, set) => { const el = $(id); el.append(...items.map(([v, label, node]) => { const b = document.createElement('button'); b.dataset.v = v; if (node) node(b); else b.textContent = label; b.onclick = () => { set(v); commit(); sync(); }; return b; })); syncs.push(() => { for (const b of el.children) if (b.dataset.v !== undefined) press(b, b.dataset.v === String(get())); }); };
 let thumbs = 1; const syncs = [], tabs = [...document.querySelectorAll('.tabs button')], tab = v => { document.body.dataset.tab = v; tabs.forEach(b => press(b, b.dataset.t === v)); };
 tabs.forEach(b => b.onclick = () => tab(b.dataset.t));
+// phones: follow the visible height, so the on-screen keyboard shrinks the layout instead of covering it
+{ const v = window.visualViewport, fit = () => { if (v) { document.body.style.setProperty('--vh', Math.round(v.height) + 'px'); document.body.classList.toggle('kb', innerWidth <= 860 && v.scale === 1 && /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'range' && v.height < Math.max(document.documentElement.clientHeight, innerHeight) * .78); if (innerWidth <= 860 && scrollY) scrollTo(0, 0); } draw(); };
+  v?.addEventListener('resize', fit); addEventListener('resize', fit); addEventListener('focusout', () => setTimeout(fit, 60)); setTimeout(fit); }
 const cur = () => S.texts[S.sel];
 group('frames', [...FRAMES.map(f => [f.id, f.name]), ['none', 'None']].map(([id, n]) => [id, n, b => { if (id !== 'none') { const c = document.createElement('canvas'); c.width = 216; c.height = 270; c.ariaHidden = true; b.append(c); setTimeout(() => { const g = c.getContext('2d'); g.scale(.2, .2); paint(g, id, 1350, '#efe9e4'); }, 30 * thumbs++); } b.append(n); }]), () => S.frame, v => S.frame = v);
 for (const [id, get, set] of [['fcol', () => S.fcol, v => S.fcol = v], ['tcol', () => cur()?.color, v => { if (cur()) cur().color = v; }]]) {
