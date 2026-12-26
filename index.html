@@ -3,18 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gothic frame and font maker</title>
-<meta name="description" content="Put engraved gothic frames and blackletter lettering on your photos. Free, no sign-up, and your photo never leaves your browser.">
+<title>Gothic Frame Maker | Gothic Photo Frames &amp; Font Generator</title>
+<meta name="description" content="Add gothic frames, borders and blackletter text to your photos. Free online goth photo editor with a copy-and-paste gothic font generator. No sign-up.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Gothic frame maker">
-<meta property="og:description" content="Engraved gothic frames and blackletter lettering for your photos.">
+<meta property="og:title" content="Gothic Frame Maker | Gothic Photo Frames &amp; Font Generator">
+<meta property="og:site_name" content="Gothic Frame Maker">
+<meta property="og:description" content="Add gothic frames, borders and blackletter text to your photos. Free online goth photo editor with a copy-and-paste gothic font generator. No sign-up.">
+<meta name="google-site-verification" content="swTKzseYH_XN1ZOWeheVfacovzGuWlmEMgHiNcUqzUE">
 <link rel="canonical" href="https://gothicframemaker.com/">
 <meta property="og:url" content="https://gothicframemaker.com/">
 <meta property="og:image" content="https://gothicframemaker.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A gothic cathedral photo inside an engraved gothic frame">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.ico" sizes="32x32">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Gothic Frame Maker", "url": "https://gothicframemaker.com/", "description": "Add gothic frames, borders and blackletter text to your photos. Free online goth photo editor with a copy-and-paste gothic font generator. No sign-up.", "image": "https://gothicframemaker.com/og.jpg", "applicationCategory": "DesignApplication", "operatingSystem": "Any", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "creator": {"@type": "Person", "name": "johnny_dragon__", "url": "https://www.instagram.com/johnny_dragon__/"}}</script>
 <meta name="theme-color" content="#060607">
 <meta name="claude:search" content="A photo editor for goth imagery. Add a photo, lay one of twelve engraved gothic frames over it, set blackletter text, recolor and fade the frame, and save a PNG. Also turns typed words into copy-and-paste gothic Unicode text. Black and bone page over a night cathedral with bats.">
 <style>
@@ -71,13 +77,14 @@ header p{margin:0;font-size:20px;text-shadow:0 1px 10px #000}
 .sw label{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:16px}
 input[type=color]{width:38px;height:38px;padding:2px;border:1px solid var(--line);background:none}
 .sl{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:10px}
-input[type=range]{width:100%;height:30px;accent-color:var(--wine-lit)}
+input[type=range]{width:100%;height:30px;touch-action:pan-y;accent-color:var(--wine-lit)}
 textarea{resize:vertical;display:block;line-height:1.3}
 #tlist{gap:6px}#tlist button{flex:0 1 auto;max-width:100%;padding:4px 12px;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tlist #addt{border-style:dashed;border-color:#77737a}
 input[type=text],textarea{width:100%;min-height:48px;background:#111012;border:1px solid var(--line);border-radius:2px;padding:8px 12px;font-size:20px}
 .fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .fonts button{font-size:17px;line-height:1.1;padding:8px 4px}
 #mood{gap:6px}#mood button{padding-inline:4px;font-size:17px}
+.tip{margin:0;color:var(--dim);font-size:16px}
 .tabs{display:none}
 dialog{background:#0b0a0b;color:var(--ink);border:1px solid var(--line);padding:16px;max-width:min(92vw,460px);text-align:center}
 dialog::backdrop{background:rgba(0,0,0,.86)}dialog img{display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;-webkit-touch-callout:default}dialog p{margin:0 0 12px}
@@ -97,7 +104,7 @@ body[data-tab=frame] :is(.t,.ph),body[data-tab=text] :is(.f,.ph),body[data-tab=p
 <header>
   <h1>Gothic frame maker</h1>
   <div id="orn"></div>
-  <p>Engraved frames and blackletter for your photos.</p>
+  <p>Add gothic frames and blackletter text to your photos.</p>
 </header>
 <main class="app">
   <section class="p f"><h2>Frame</h2>
@@ -108,7 +115,7 @@ body[data-tab=frame] :is(.t,.ph),body[data-tab=text] :is(.f,.ph),body[data-tab=p
     <div class="row"><button id="flip" aria-pressed="false">Mirror</button><button id="svg">Save SVG</button></div>
   </section>
   <div class="stage" id="stage">
-    <canvas id="cv" width="1080" height="1350" tabindex="0" aria-label="Your image. Drag to move the photo or text; arrow keys nudge the selected text."></canvas>
+    <canvas id="cv" width="1080" height="1350" tabindex="0" aria-label="Your image. Drag to move the photo or text; arrow keys nudge the selected text, plus and minus resize it, square brackets rotate it."></canvas>
     <div class="acts">
       <button id="undo" disabled>Undo</button>
       <button id="add">Add photo</button>
@@ -124,9 +131,7 @@ body[data-tab=frame] :is(.t,.ph),body[data-tab=text] :is(.f,.ph),body[data-tab=p
       <textarea id="txt" rows="2" maxlength="300" aria-label="Text" placeholder="Type here" autocomplete="off"></textarea>
       <div class="fonts" id="fonts"></div>
       <div class="sw" id="tcol"></div>
-      <label class="sl">Size<input id="size" type="range" min="30" max="420"></label>
-      <label class="sl">Spacing<input id="space" type="range" min="-10" max="60"></label>
-      <label class="sl">Rotation<input id="rot" type="range" min="-180" max="180"></label>
+      <p class="tip">Select text on the picture, then drag the red handle to resize and rotate it.</p>
       <div class="row"><button id="shd" aria-pressed="true">Shadow</button><button id="dupt">Duplicate</button><button id="delt">Delete</button></div>
     </section>
     <section class="p ph"><h2>Photo</h2>
@@ -150,8 +155,8 @@ footer{background:rgba(6,6,7,.8);padding:30px 20px 40px;text-align:center;font-s
 @media(max-width:860px){.uni>div{grid-template-columns:minmax(0,1fr);padding:32px 16px 36px}.uni h2{font-size:34px}#uout span{font-size:23px}}
 </style>
 <section class="uni"><div>
-  <div><h2>Gothic text to copy and paste</h2>
-  <p>Works in bios, captions and usernames. Some apps and screen readers can’t read these letters, so keep important words plain.</p>
+  <div><h2>Gothic font generator</h2>
+  <p>Type anything, then copy and paste the gothic text. It works in bios, captions and usernames. Some apps and screen readers can’t read these letters, so keep important words plain.</p>
   <input id="uin" type="text" maxlength="200" aria-label="Text to convert" value="Memento Mori" autocomplete="off"></div>
   <div id="uout"></div>
 </div></section>
@@ -175,7 +180,7 @@ const FIN = { ink: 'Engraved', bitmap: 'Bitmap', glow: 'Glow' };
 const text = (o = {}) => ({ s: 'Memento Mori', font: 'UnifrakturCook', color: '#efe9e4', size: 102, space: 0, rot: 0, x: .5, y: .745, ...o });
 let S = { frame: 'nocturne', fop: 100, fcol: '#efe9e4', finish: 'ink', flip: false, ratio: '4:5', mood: 'noir', zoom: 100, px: .5, py: .5, grain: 25, vig: 45, texts: [text()], sel: 0 };
 const KEY = 'gothmaker1';
-try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.texts) S = { ...S, ...o }; } catch {}
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.texts) S = { ...S, ...o, texts: o.texts.map(t => ({ ...t, space: 0 })) }; } catch {}
 
 /* undo: one step per gesture */
 const past = []; let last = JSON.stringify(S);
@@ -282,7 +287,7 @@ group('finish', Object.entries(FIN), () => S.finish, v => S.finish = v);
 group('ratio', Object.keys(RATIO).map(k => [k, k]), () => S.ratio, v => S.ratio = v);
 group('mood', Object.entries(MOODS), () => S.mood, v => S.mood = v);
 group('fonts', FONTS.map(([f, n]) => [f, n, b => { b.style.fontFamily = `"${f}"`; b.textContent = n; }]), () => cur()?.font, v => { if (cur()) cur().font = v; });
-for (const [id, o] of [['fop', () => S], ['zoom', () => S], ['grain', () => S], ['vig', () => S], ['size', cur], ['space', cur], ['rot', cur]]) {
+for (const [id, o] of [['fop', () => S], ['zoom', () => S], ['grain', () => S], ['vig', () => S]]) {
   $(id).oninput = e => { if (o()) { o()[id] = +e.target.value; draw(); } }; $(id).onchange = commit;
   syncs.push(() => { $(id).disabled = !o(); if (o()) $(id).value = o()[id]; });
 }
@@ -301,6 +306,9 @@ $('dupt').onclick = () => { const p = cur(); if (p) insert({ ...p, y: Math.min(.
 const del = () => { if (!cur()) return; S.texts.splice(S.sel, 1); S.sel = Math.max(0, S.texts.length - 1); ui = false; commit(); sync(); };
 $('delt').onclick = del;
 const sync = () => { syncs.forEach(f => f()); draw(); };
+
+// a swipe that starts on a slider scrolls the page and leaves the value alone
+document.querySelectorAll('input[type=range]').forEach(i => { let v = null; i.addEventListener('pointerdown', e => { v = e.pointerType === 'touch' ? i.value : null; }); i.addEventListener('pointercancel', () => { if (v !== null && i.value !== v) { i.value = v; i.dispatchEvent(new Event('input')); } v = null; }); });
 
 /* canvas gestures */
 const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * cv.height / r.height]; };
@@ -329,7 +337,7 @@ cv.onpointermove = e => {
 };
 cv.onpointerup = cv.onpointercancel = e => { ptr.delete(e.pointerId); act = null; if (!ptr.size) commit(); };
 let wt; cv.addEventListener('wheel', e => { e.preventDefault(); S.zoom = Math.round(Math.min(400, Math.max(100, S.zoom * Math.exp(-e.deltaY / 600)))); sync(); clearTimeout(wt); wt = setTimeout(commit, 300); }, { passive: false });
-cv.onkeydown = e => { const t = cur(), k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!t) return; if (k) { e.preventDefault(); const n = e.shiftKey ? .02 : .004; t.x = clampPan(t.x + k[0] * n); t.y = clampPan(t.y + k[1] * n); ui = true; sync(); commit(); } else if (/^(Delete|Backspace)$/.test(e.key)) { e.preventDefault(); del(); } };
+cv.onkeydown = e => { const t = cur(), k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!t) return; if (k) { e.preventDefault(); const n = e.shiftKey ? .02 : .004; t.x = clampPan(t.x + k[0] * n); t.y = clampPan(t.y + k[1] * n); ui = true; sync(); commit(); } else if (/^[-+=\[\]]$/.test(e.key)) { e.preventDefault(); if (/[-+=]/.test(e.key)) t.size = Math.min(420, Math.max(30, t.size + (e.key === '-' ? -6 : 6))); else t.rot = wrap(t.rot + (e.key === '[' ? -3 : 3)); ui = true; sync(); commit(); } else if (/^(Delete|Backspace)$/.test(e.key)) { e.preventDefault(); del(); } };
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/^text/.test(e.target.type || '')) { e.preventDefault(); $('undo').click(); } });
 
 /* photo in: stays on this device */
