@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gothic frame and font maker</title>
+<meta name="description" content="Put engraved gothic frames and blackletter lettering on your photos. Free, no sign-up, and your photo never leaves your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gothic frame maker">
+<meta property="og:description" content="Engraved gothic frames and blackletter lettering for your photos.">
+<link rel="canonical" href="https://gothicframemaker.com/">
+<meta property="og:url" content="https://gothicframemaker.com/">
+<meta property="og:image" content="https://gothicframemaker.com/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#060607">
+<meta name="claude:search" content="A photo editor for goth imagery. Add a photo, lay one of twelve engraved gothic frames over it, set blackletter text, recolor and fade the frame, and save a PNG. Also turns typed words into copy-and-paste gothic Unicode text. Black and bone page over a night cathedral with bats.">
+<style>
+@font-face{font-family:Grenze;font-weight:400;src:url(fonts/grenze-400.woff2)}
+@font-face{font-family:Grenze;font-weight:600;src:url(fonts/grenze-600.woff2)}
+@font-face{font-family:"Grenze Gotisch";src:url(fonts/grenze-gotisch.woff2)}
+@font-face{font-family:UnifrakturCook;src:url(fonts/unifrakturcook.woff2)}
+@font-face{font-family:UnifrakturMaguntia;src:url(fonts/unifrakturmaguntia.woff2)}
+@font-face{font-family:"Pirata One";src:url(fonts/pirata-one.woff2)}
+@font-face{font-family:"Jacquard 24";src:url(fonts/jacquard-24.woff2)}
+@font-face{font-family:"New Rocker";src:url(fonts/new-rocker.woff2)}
+:root{color-scheme:dark;--bg:#060607;--panel:rgba(8,8,9,.94);--veil:rgba(0,0,0,.62);--pic:url(bg-desktop.webp);--line:#3b393b;--ink:#efe9e4;--dim:#b5afab;--wine:#6b0505;--wine-lit:#a81616}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.45 Grenze,Georgia,serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(var(--veil),var(--veil)),var(--pic) center top/cover #060607}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:rgba(9,9,10,.7);border-radius:2px;padding:6px 14px}
+button:hover{border-color:var(--ink)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h2{font:400 27px/1.05 "Grenze Gotisch",serif;margin:0}
+[aria-pressed=true]{background:var(--ink);color:#0b0a0b;border-color:var(--ink)}
+.main{background:var(--wine);border-color:var(--wine);font-weight:600}.main:hover{background:#870909}
+[hidden]{display:none!important}
+@media(max-aspect-ratio:4/5){:root{--pic:url(bg-mobile.webp)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-tab="frame">
+<style>
+header{text-align:center;padding:44px 20px 30px}
+h1{font:700 clamp(38px,6.2vw,76px)/1 UnifrakturCook,serif;margin:0;text-shadow:0 2px 24px #000}
+#orn{max-width:560px;margin:10px auto 4px;aspect-ratio:760/120}#orn svg{display:block;width:100%}
+header p{margin:0;font-size:20px;text-shadow:0 1px 10px #000}
+.app{display:grid;grid-template-columns:minmax(0,336px) minmax(0,1fr) minmax(0,316px);gap:20px;max-width:1380px;margin:auto;padding:0 20px 56px;align-items:start}
+.p{background:var(--panel);border:1px solid var(--line);padding:18px;display:grid;gap:14px}
+.side{display:grid;gap:20px}
+.stage{position:sticky;top:16px;display:grid;justify-items:center;gap:12px}
+#cv{display:block;max-width:100%;max-height:calc(100vh - 128px);touch-action:none;cursor:grab;background:#000;box-shadow:0 12px 60px #000}
+.stage.over #cv{outline:3px dashed var(--ink)}
+.stage p{margin:0;font-size:16px;text-align:center;text-shadow:0 1px 6px #000}
+.acts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.row{display:flex;flex-wrap:wrap;gap:8px}.row>button{flex:1 1 auto;padding-inline:10px}
+.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.frames button{padding:0 0 5px;font-size:16px;line-height:1.2;display:grid;justify-items:center;gap:4px;border-color:transparent;background:none}
+.frames canvas{width:100%;height:auto;background:#1b1a1c;border:1px solid var(--line)}
+.frames button:hover canvas{border-color:var(--ink)}
+.frames button[aria-pressed=true]{background:none;color:var(--ink);font-weight:600}
+.frames button[aria-pressed=true] canvas{outline:2px solid var(--ink);outline-offset:1px;background:var(--wine)}
+.frames button[data-v=none]{grid-column:1/-1;border-color:var(--line);align-content:center;padding:4px}
+.frames button[data-v=none][aria-pressed=true]{background:var(--ink);color:#0b0a0b}
+.sw{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.sw button{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;border:2px solid #57545a}
+.sw button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.sw label{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:16px}
+input[type=color]{width:38px;height:38px;padding:2px;border:1px solid var(--line);background:none}
+.sl{display:grid;grid-template-columns:78px minmax(0,1fr);align-items:center;gap:10px}
+input[type=range]{width:100%;height:30px;accent-color:var(--wine-lit)}
+textarea{resize:vertical;display:block;line-height:1.3}
+#tlist{gap:6px}#tlist button{flex:0 1 auto;max-width:100%;padding:4px 12px;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tlist #addt{border-style:dashed;border-color:#77737a}
+input[type=text],textarea{width:100%;min-height:48px;background:#111012;border:1px solid var(--line);border-radius:2px;padding:8px 12px;font-size:20px}
+.fonts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fonts button{font-size:17px;line-height:1.1;padding:8px 4px}
+#mood{gap:6px}#mood button{padding-inline:4px;font-size:17px}
+.tabs{display:none}
+dialog{background:#0b0a0b;color:var(--ink);border:1px solid var(--line);padding:16px;max-width:min(92vw,460px);text-align:center}
+dialog::backdrop{background:rgba(0,0,0,.86)}dialog img{display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;-webkit-touch-callout:default}dialog p{margin:0 0 12px}
+@media(max-width:1120px) and (min-width:861px){.app{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.stage{grid-column:1;grid-row:1/3}.f{grid-column:2;grid-row:1}.side{grid-column:2;grid-row:2}}
+@media(max-width:860px){
+header{padding:22px 16px 12px}#orn{max-width:330px;margin-block:6px 2px}header p{font-size:18px}
+.app{grid-template-columns:minmax(0,1fr);gap:0;padding:0 0 24px}
+.stage{order:-1;top:0;z-index:3;padding:10px 16px;gap:8px;background:#060607;border-block:1px solid var(--line)}
+#cv{max-height:44vh;box-shadow:none}.stage p{display:none}.acts{gap:6px}.acts button{padding-inline:12px}
+.p{border-width:0 0 1px;padding:18px 16px}.side{gap:0}
+body[data-tab=frame] :is(.t,.ph),body[data-tab=text] :is(.f,.ph),body[data-tab=photo] :is(.f,.t){display:none}
+.frames{grid-template-columns:repeat(4,minmax(0,1fr))}.sw button,input[type=color]{width:44px;height:44px}
+.tabs{position:sticky;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);background:#0b0a0b;border-top:1px solid var(--line)}
+.tabs button{min-height:54px;border:0;border-radius:0;font-weight:600}
+}
+</style>
+<header>
+  <h1>Gothic frame maker</h1>
+  <div id="orn"></div>
+  <p>Engraved frames and blackletter for your photos.</p>
+</header>
+<main class="app">
+  <section class="p f"><h2>Frame</h2>
+    <div class="frames" id="frames"></div>
+    <div class="sw" id="fcol"></div>
+    <div class="row" id="finish"></div>
+    <label class="sl">Opacity<input id="fop" type="range" min="5" max="100"></label>
+    <div class="row"><button id="flip" aria-pressed="false">Mirror</button><button id="svg">Save SVG</button></div>
+  </section>
+  <div class="stage" id="stage">
+    <canvas id="cv" width="1080" height="1350" tabindex="0" aria-label="Your image. Drag to move the photo or text; arrow keys nudge the selected text."></canvas>
+    <div class="acts">
+      <button id="undo" disabled>Undo</button>
+      <button id="add">Add photo</button>
+      <button id="share" hidden>Share</button>
+      <button id="save" class="main">Save PNG</button>
+    </div>
+    <input id="file" type="file" accept="image/*" hidden>
+    <p id="msg" role="status">Sample picture. Drop your own photo here.</p>
+  </div>
+  <div class="side">
+    <section class="p t"><h2>Text</h2>
+      <div class="row" id="tlist"></div>
+      <textarea id="txt" rows="2" maxlength="300" aria-label="Text" placeholder="Type here" autocomplete="off"></textarea>
+      <div class="fonts" id="fonts"></div>
+      <div class="sw" id="tcol"></div>
+      <label class="sl">Size<input id="size" type="range" min="30" max="420"></label>
+      <label class="sl">Spacing<input id="space" type="range" min="-10" max="60"></label>
+      <label class="sl">Rotation<input id="rot" type="range" min="-180" max="180"></label>
+      <div class="row"><button id="shd" aria-pressed="true">Shadow</button><button id="dupt">Duplicate</button><button id="delt">Delete</button></div>
+    </section>
+    <section class="p ph"><h2>Photo</h2>
+      <div class="row" id="ratio"></div>
+      <div class="row" id="mood"></div>
+      <label class="sl">Zoom<input id="zoom" type="range" min="100" max="400"></label>
+      <label class="sl">Grain<input id="grain" type="range" min="0" max="100"></label>
+      <label class="sl">Vignette<input id="vig" type="range" min="0" max="100"></label>
+    </section>
+  </div>
+  <nav class="tabs" aria-label="Tools"><button data-t="frame">Frame</button><button data-t="text">Text</button><button data-t="photo">Photo</button></nav>
+</main>
+<style>
+.uni{background:#0b0a0b;border-block:1px solid var(--line)}
+.uni>div{max-width:1380px;margin:auto;padding:44px 20px 52px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 56px;align-items:start}
+.uni h2{font-size:42px;margin-bottom:10px}.uni p{margin:0 0 18px;color:var(--dim)}
+#uout div{display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:11px 0}
+#uout span{font:27px/1.3 "Cambria Math","STIX Two Math","Noto Sans Math",serif;overflow-wrap:anywhere}
+#uout button{flex:none;min-width:92px}
+footer{background:rgba(6,6,7,.8);padding:30px 20px 40px;text-align:center;font-size:17px}footer p{margin:0 auto 6px;max-width:62ch}footer .by{font-size:24px;margin-bottom:2px}footer .by+p{margin-bottom:18px}footer a{overflow-wrap:anywhere;color:inherit;text-underline-offset:3px}
+@media(max-width:860px){.uni>div{grid-template-columns:minmax(0,1fr);padding:32px 16px 36px}.uni h2{font-size:34px}#uout span{font-size:23px}}
+</style>
+<section class="uni"><div>
+  <div><h2>Gothic text to copy and paste</h2>
+  <p>Works in bios, captions and usernames. Some apps and screen readers can’t read these letters, so keep important words plain.</p>
+  <input id="uin" type="text" maxlength="200" aria-label="Text to convert" value="Memento Mori" autocomplete="off"></div>
+  <div id="uout"></div>
+</div></section>
+<footer>
+  <p class="by">Made by <a href="https://www.instagram.com/johnny_dragon__/" target="_blank" rel="noopener">@johnny_dragon__</a></p>
+  <p>Questions or ideas? Send me a DM on Instagram.</p>
+  <p>This is a free, non-commercial project. Your photos and text stay in your browser and are never uploaded to or stored on a server.</p>
+  <p>Fonts are used under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
+</footer>
+<dialog id="hold"><img id="holdimg" alt="Your finished image"><p>Press and hold the image to save it.</p><button id="holdx">Close</button></dialog>
+<script src="sample.js"></script>
+<script src="frames.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), cv = $('cv'), cx = cv.getContext('2d'), W = 1080;
+const RATIO = { '4:5': 1350, '1:1': 1080, '9:16': 1920, '3:4': 1440 };
+const COLORS = [['Bone', '#efe9e4'], ['Silver', 'silver'], ['Blood', '#b3122f'], ['Violet', '#8f6fd1'], ['Black', '#050405']];
+const FONTS = [['UnifrakturCook', 'Cook'], ['UnifrakturMaguntia', 'Maguntia'], ['Pirata One', 'Pirata'], ['Grenze Gotisch', 'Grenze'], ['Jacquard 24', 'Jacquard'], ['New Rocker', 'Rocker']];
+const MOODS = { none: 'Original', noir: 'Noir', ash: 'Ash', crypt: 'Crypt', wine: 'Wine' };
+const FIN = { ink: 'Engraved', bitmap: 'Bitmap', glow: 'Glow' };
+const text = (o = {}) => ({ s: 'Memento Mori', font: 'UnifrakturCook', color: '#efe9e4', size: 102, space: 0, rot: 0, x: .5, y: .745, ...o });
+let S = { frame: 'nocturne', fop: 100, fcol: '#efe9e4', finish: 'ink', flip: false, ratio: '4:5', mood: 'noir', zoom: 100, px: .5, py: .5, grain: 25, vig: 45, texts: [text()], sel: 0 };
+const KEY = 'gothmaker1';
+try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.texts) S = { ...S, ...o }; } catch {}
+
+/* undo: one step per gesture */
+const past = []; let last = JSON.stringify(S);
+const commit = () => { const n = JSON.stringify(S); if (n === last) return; past.push(last); if (past.length > 80) past.shift(); last = n; $('undo').disabled = false; try { localStorage.setItem(KEY, n); } catch {} };
+$('undo').onclick = () => { if (!past.length) return; last = past.pop(); S = JSON.parse(last); $('undo').disabled = !past.length; try { localStorage.setItem(KEY, last); } catch {} sync(); };
+const say = m => { $('msg').textContent = m; };
+
+/* photo: scaled once, toned once per mood */
+let photo = Object.assign(document.createElement('canvas'), { width: 4, height: 5 }), own = false, toned = null, tonedKey = '';
+{ const i = new Image(); i.onload = () => { if (own) return; const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; c.getContext('2d').drawImage(i, 0, 0); photo = c; toned = null; draw(); }; i.src = window.SAMPLE || ''; }
+const TONE = {
+  noir: l => { l = Math.min(1, Math.max(0, (l - .5) * 1.3 + .45)); return [l * 250, l * 247, l * 248]; },
+  ash: l => { l = .1 + l * .74; return [l * 236, l * 230, l * 228]; },
+  crypt: l => { l = Math.pow(l, 1.15); return [l * 188, l * 226 + 5, l * 232 + 14]; },
+  wine: l => { l = Math.pow(l, 1.1); return [l * 252 + 14, Math.pow(l, 1.7) * 218, Math.pow(l, 1.55) * 222 + 6]; },
+};
+const tone = () => {
+  if (S.mood === 'none') return photo; if (toned && tonedKey === S.mood) return toned;
+  const c = toned = document.createElement('canvas'); c.width = photo.width; c.height = photo.height; tonedKey = S.mood;
+  const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(photo, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height), a = d.data, lut = new Uint8ClampedArray(768);
+  for (let i = 0; i < 256; i++) lut.set(TONE[S.mood](i / 255), i * 3);
+  for (let i = 0; i < a.length; i += 4) { const l = (a[i] * 77 + a[i + 1] * 150 + a[i + 2] * 29 >> 8) * 3; a[i] = lut[l]; a[i + 1] = lut[l + 1]; a[i + 2] = lut[l + 2]; }
+  g.putImageData(d, 0, 0); return c;
+};
+const noise = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; })();
+
+const cache = {};
+const frameD = (id, H) => { const f = FRAMES.find(f => f.id === id); if (!f) return null; const k = id + H, l = cache[k] ||= f.build ? { layers: f.build(W, H), vb: [W, H] } : { layers: [['i', f.d]], vb: f.viewBox }; l.paths ||= l.layers.map(([t, d]) => [t, new Path2D(d)]); return l; };
+// 'b' layers cut through to the photo, so a frame is only ever its own colour
+const paint = (g, id, H, ink) => { const f = frameD(id, H); g.save(); g.scale(W / f.vb[0], H / f.vb[1]); g.fillStyle = ink; for (const [t, d] of f.paths) { g.globalCompositeOperation = t === 'b' ? 'destination-out' : 'source-over'; g.fill(d); } g.restore(); };
+const fill = (g, c, H) => { if (c !== 'silver') return c; const q = g.createLinearGradient(0, 0, W * .5, H); ['#fbfbfd', '#8d9099', '#e9ebf0', '#6d7079', '#f6f7fa', '#9a9da6', '#d8dae0'].forEach((k, i, a) => q.addColorStop(i / (a.length - 1), k)); return q; };
+
+/* ornament layer: frame and text share one finish; each is cached while only the photo moves */
+let orn = null, ornKey = '', fr = null, frKey = '';
+const frameLayer = (H, z) => { // the frame is the heavy part, so typing never redraws it
+  const key = JSON.stringify([S.frame, S.fcol, S.finish, S.flip, H, z]); if (key === frKey) return fr; frKey = key;
+  const c = fr = document.createElement('canvas'); c.width = Math.round(W * z); c.height = Math.round(H * z); const g = c.getContext('2d', { willReadFrequently: S.finish === 'bitmap' }); g.scale(z, z); if (S.flip) { g.translate(W, 0); g.scale(-1, 1); }
+  if (S.frame !== 'none') paint(g, S.frame, H, fill(g, S.fcol, H));
+  if (S.finish === 'bitmap') { const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 120 ? 255 : 0; g.putImageData(d, 0, 0); }
+  return c;
+};
+const words = g => {
+  const H = RATIO[S.ratio];
+  for (const t of S.texts) {
+    g.save(); g.font = `${t.size}px "${t.font}"`; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    const L = layout(g, t); g.translate(t.x * W, t.y * H); g.rotate(t.rot * Math.PI / 180); g.fillStyle = t.color === 'silver' ? (() => { const q = g.createLinearGradient(0, -t.size * .7, 0, t.size * .3); q.addColorStop(0, '#fff'); q.addColorStop(.45, '#a4a7b0'); q.addColorStop(.55, '#6d7079'); q.addColorStop(1, '#eceef3'); return q; })() : t.color;
+    g.translate(0, -(L.lines.length - 1) / 2 * L.lh);
+    if (t.shadow !== false && S.finish !== 'bitmap') { const k = g.getTransform(), z = Math.hypot(k.a, k.b), n = parseInt(t.color.slice(1), 16), dark = t.color !== 'silver' && ((n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11) < 60; g.shadowColor = dark ? 'rgba(255,255,255,.75)' : 'rgba(0,0,0,.9)'; g.shadowBlur = t.size * .16 * z; }
+    for (const l of L.lines) { let x = -l.w / 2; for (const [c, w] of l.g) { g.fillText(c, x, t.size * .3); x += w; } g.translate(0, L.lh); } g.restore();
+  }
+};
+const layout = (g, t) => { // no spacing: one run per line, so kerning and ligatures survive
+  const lines = t.s.split('\n').map(s => { if (!t.space) { const w = g.measureText(s).width; return { w, g: [[s, w]] }; } const a = [...s].map(c => [c, g.measureText(c).width + t.space * t.size / 150]); return { w: a.reduce((s, c) => s + c[1], 0), g: a }; });
+  return { lines, w: Math.max(...lines.map(l => l.w)), lh: t.size * 1.02 };
+};
+const ornaments = (H, k) => {
+  const key = JSON.stringify([S.frame, S.fcol, S.finish, S.flip, S.fop, S.texts, H, k, fontsReady]); if (key === ornKey) return orn; ornKey = key;
+  const z = S.finish === 'bitmap' ? .5 : k, c = orn = document.createElement('canvas'); c.width = Math.round(W * z); c.height = Math.round(H * z); const g = c.getContext('2d', { willReadFrequently: z === .5 });
+  g.scale(z, z); words(g); if (z === .5) { const d = g.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 3; i < a.length; i += 4) a[i] = a[i] > 96 ? 255 : 0; g.putImageData(d, 0, 0); }
+  g.globalCompositeOperation = 'destination-over'; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = S.fop / 100; g.drawImage(frameLayer(H, z), 0, 0); return c;
+};
+
+const render = (g, k, ui) => {
+  const H = RATIO[S.ratio], p = tone();
+  g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+  const z = Math.max(W / p.width, H / p.height) * S.zoom / 100, w = p.width * z, h = p.height * z; g.drawImage(p, (W - w) * S.px, (H - h) * S.py, w, h);
+  if (S.vig) { const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .28, W / 2, H / 2, Math.hypot(W, H) * .56); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, `rgba(0,0,0,${S.vig / 100})`); g.fillStyle = v; g.fillRect(0, 0, W, H); }
+  if (S.grain) { g.globalCompositeOperation = 'overlay'; g.globalAlpha = S.grain / 100 * .6; g.fillStyle = g.createPattern(noise, 'repeat'); g.fillRect(0, 0, W, H); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  const o = ornaments(H, k); g.imageSmoothingEnabled = S.finish !== 'bitmap';
+  if (S.finish === 'glow') { g.save(); g.shadowColor = S.fcol === 'silver' ? '#dfe3ee' : S.fcol; for (const b of [34, 12]) { g.shadowBlur = b * k; g.drawImage(o, 0, 0, W, H); } g.restore(); }
+  g.drawImage(o, 0, 0, W, H);
+  const t = S.texts[S.sel];
+  if (ui && t) {
+    const b = box(t), u = unit(), q = grips(t); g.save(); g.translate(t.x * W, t.y * H); g.rotate(t.rot * Math.PI / 180); g.lineWidth = 1.5 * u; g.strokeStyle = '#fff'; g.setLineDash([6 * u, 5 * u]); g.strokeRect(-b.w / 2, -b.h / 2, b.w, b.h); g.restore();
+    g.save(); g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = 1.6 * u; const [x, y] = q.del, [X, Y] = q.size, k = 4.2 * u, l = 4.6 * u;
+    g.fillStyle = '#0b0a0b'; g.beginPath(); g.arc(x, y, 12 * u, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(x - k, y - k); g.lineTo(x + k, y + k); g.moveTo(x + k, y - k); g.lineTo(x - k, y + k); g.lineWidth = 2.2 * u; g.stroke();
+    g.fillStyle = '#a81616'; g.lineWidth = 1.6 * u; g.beginPath(); g.arc(X, Y, 12 * u, 0, 7); g.fill(); g.stroke(); g.beginPath(); g.moveTo(X - l, Y - l); g.lineTo(X + l, Y + l); g.moveTo(X - l, Y - l * .1); g.lineTo(X - l, Y - l); g.lineTo(X - l * .1, Y - l); g.moveTo(X + l, Y + l * .1); g.lineTo(X + l, Y + l); g.lineTo(X + l * .1, Y + l); g.stroke(); g.restore();
+  }
+};
+const box = t => { cx.save(); cx.font = `${t.size}px "${t.font}"`; const L = layout(cx, t); cx.restore(); return { w: Math.max(L.w, t.size * .6) + 24, h: t.size * 1.15 + (L.lines.length - 1) * L.lh }; };
+const unit = () => 1 / (cv.clientWidth / W || .5);
+// box corners on the picture: remove at top right, resize at bottom right; kept inside the edges
+const grips = t => { const b = box(t), a = t.rot * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), m = 15 * unit(), H = RATIO[S.ratio], f = (x, y) => [Math.min(W - m, Math.max(m, t.x * W + x * c - y * n)), Math.min(H - m, Math.max(m, t.y * H + x * n + y * c))]; const o = 13 * unit(), e = Math.max(4 * unit(), 15 * unit() - b.h / 2); return { del: f(b.w / 2 + o, -b.h / 2 - e), size: f(b.w / 2 + o, b.h / 2 + e) }; };
+const over = (x, y) => { const t = cur(); if (!ui || !t) return ''; const g = grips(t), d = q => Math.hypot(x - q[0], y - q[1]), a = d(g.del), b = d(g.size); return Math.min(a, b) > 24 * unit() ? '' : a < b ? 'del' : 'size'; };
+const hitText = (x, y) => { let h = -1; S.texts.forEach((t, i) => { const b = box(t), l = local(t, x, y); if (Math.abs(l[0]) < b.w / 2 && Math.abs(l[1]) < b.h / 2) h = i; }); return h; };
+
+let raf = 0, ui = false, fontsReady = 0;
+const draw = () => { raf ||= requestAnimationFrame(() => { raf = 0; const H = RATIO[S.ratio]; if (cv.height !== H) cv.height = H; render(cx, 1, ui); }); };
+
+/* controls */
+const press = (el, on) => el.setAttribute('aria-pressed', on);
+const group = (id, items, get, set) => { const el = $(id); el.append(...items.map(([v, label, node]) => { const b = document.createElement('button'); b.dataset.v = v; if (node) node(b); else b.textContent = label; b.onclick = () => { set(v); commit(); sync(); }; return b; })); syncs.push(() => { for (const b of el.children) if (b.dataset.v !== undefined) press(b, b.dataset.v === String(get())); }); };
+let thumbs = 1; const syncs = [], tabs = [...document.querySelectorAll('.tabs button')], tab = v => { document.body.dataset.tab = v; tabs.forEach(b => press(b, b.dataset.t === v)); };
+tabs.forEach(b => b.onclick = () => tab(b.dataset.t));
+const cur = () => S.texts[S.sel];
+group('frames', [...FRAMES.map(f => [f.id, f.name]), ['none', 'None']].map(([id, n]) => [id, n, b => { if (id !== 'none') { const c = document.createElement('canvas'); c.width = 216; c.height = 270; c.ariaHidden = true; b.append(c); setTimeout(() => { const g = c.getContext('2d'); g.scale(.2, .2); paint(g, id, 1350, '#efe9e4'); }, 30 * thumbs++); } b.append(n); }]), () => S.frame, v => S.frame = v);
+for (const [id, get, set] of [['fcol', () => S.fcol, v => S.fcol = v], ['tcol', () => cur()?.color, v => { if (cur()) cur().color = v; }]]) {
+  group(id, COLORS.map(([n, c]) => [c, n, b => { b.style.background = c === 'silver' ? 'linear-gradient(135deg,#fff,#7d8089 45%,#eef 60%,#8d9099)' : c; b.ariaLabel = n; b.title = n; }]), get, set);
+  const l = document.createElement('label'), i = Object.assign(document.createElement('input'), { type: 'color', id: id + 'c' }); i.ariaLabel = 'Custom color'; i.title = 'Custom color'; l.append(i); $(id).append(l);
+  i.oninput = () => { set(i.value); sync(); }; i.onchange = commit; syncs.push(() => { const c = get(); if (/^#/.test(c)) i.value = c; });
+}
+group('finish', Object.entries(FIN), () => S.finish, v => S.finish = v);
+group('ratio', Object.keys(RATIO).map(k => [k, k]), () => S.ratio, v => S.ratio = v);
+group('mood', Object.entries(MOODS), () => S.mood, v => S.mood = v);
+group('fonts', FONTS.map(([f, n]) => [f, n, b => { b.style.fontFamily = `"${f}"`; b.textContent = n; }]), () => cur()?.font, v => { if (cur()) cur().font = v; });
+for (const [id, o] of [['fop', () => S], ['zoom', () => S], ['grain', () => S], ['vig', () => S], ['size', cur], ['space', cur], ['rot', cur]]) {
+  $(id).oninput = e => { if (o()) { o()[id] = +e.target.value; draw(); } }; $(id).onchange = commit;
+  syncs.push(() => { $(id).disabled = !o(); if (o()) $(id).value = o()[id]; });
+}
+const list = () => { // one button per text, so any of them is a click away
+  const k = JSON.stringify([S.texts.map(t => t.s), S.sel]); if ($('tlist').dataset.k === k) return; $('tlist').dataset.k = k;
+  const a = Object.assign(document.createElement('button'), { id: 'addt', textContent: '+ Add text', onclick: () => addText() });
+  $('tlist').replaceChildren(...S.texts.map((t, i) => { const b = document.createElement('button'), s = t.s.replace(/\s+/g, ' ').trim(); b.textContent = s.length > 16 ? s.slice(0, 15) + '…' : s || 'Empty'; press(b, i === S.sel); b.onclick = () => { S.sel = i; ui = true; sync(); }; return b; }), a); };
+$('txt').oninput = e => { if (!cur()) { S.texts.push(text({ s: '' })); S.sel = S.texts.length - 1; } cur().s = e.target.value; ui = true; list(); draw(); }; $('txt').onchange = () => { commit(); sync(); };
+syncs.push(() => { const v = cur()?.s ?? ''; if ($('txt').value !== v) $('txt').value = v; $('delt').disabled = $('dupt').disabled = $('shd').disabled = !cur(); press($('shd'), !!cur() && cur().shadow !== false); list(); press($('flip'), S.flip); $('svg').disabled = S.frame === 'none'; });
+$('flip').onclick = () => { S.flip = !S.flip; commit(); sync(); };
+const free = () => [.45, .32, .6, .22, .52, .38, .7, .85].find(y => S.texts.every(t => Math.abs(t.y - y) > .065)) ?? .3 + Math.random() * .4;
+const insert = t => { S.texts.push(t); S.sel = S.texts.length - 1; ui = true; commit(); sync(); $('txt').focus({ preventScroll: true }); $('txt').select(); };
+const addText = () => { const p = cur(); insert(text({ s: 'Your text', font: p?.font || 'UnifrakturCook', color: p?.color || '#efe9e4', size: p ? Math.min(90, p.size) : 102, y: free() })); };
+$('shd').onclick = () => { const p = cur(); if (p) { p.shadow = p.shadow === false; commit(); sync(); } };
+$('dupt').onclick = () => { const p = cur(); if (p) insert({ ...p, y: Math.min(.95, p.y + Math.max(.05, box(p).h / RATIO[S.ratio])) }); };
+const del = () => { if (!cur()) return; S.texts.splice(S.sel, 1); S.sel = Math.max(0, S.texts.length - 1); ui = false; commit(); sync(); };
+$('delt').onclick = del;
+const sync = () => { syncs.forEach(f => f()); draw(); };
+
+/* canvas gestures */
+const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+const local = (t, x, y) => { const dx = x - t.x * W, dy = y - t.y * cv.height, a = -t.rot * Math.PI / 180; return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; };
+const clampPan = v => Math.min(1, Math.max(0, v)), ptr = new Map(); let act = null;
+const pan = (dx, dy) => { const p = photo, z = Math.max(W / p.width, cv.height / p.height) * S.zoom / 100, ox = W - p.width * z, oy = cv.height - p.height * z; if (ox < -1) S.px = clampPan(S.px + dx / ox); if (oy < -1) S.py = clampPan(S.py + dy / oy); };
+cv.onpointerdown = e => {
+  cv.setPointerCapture(e.pointerId); const [x, y] = at(e); ptr.set(e.pointerId, [x, y]);
+  if (ptr.size === 2) { const [a, b] = [...ptr.values()], t = act?.k === 'text' ? act.t : null; act = { k: 'pinch', t, d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, a: Math.atan2(b[1] - a[1], b[0] - a[0]), z: S.zoom, s: t?.size, r: t?.rot }; return; }
+  const t = cur(), on = over(x, y);
+  if (on === 'del') { act = null; return del(); }
+  if (on === 'size') { const dx = x - t.x * W, dy = y - t.y * cv.height; act = { k: 'handle', t, d: Math.hypot(dx, dy) || 1, a: Math.atan2(dy, dx), s: t.size, r: t.rot }; return; }
+  const hit = hitText(x, y);
+  if (hit >= 0) { S.sel = hit; ui = true; tab('text'); act = { k: 'text', t: S.texts[hit] }; } else { ui = false; act = { k: 'photo' }; }
+  sync();
+};
+const wrap = d => Math.round(((d + 540) % 360 + 360) % 360 - 180);
+cv.onpointermove = e => {
+  if (!ptr.size && e.pointerType === 'mouse') { const [x, y] = at(e), o = over(x, y); cv.style.cursor = o === 'del' ? 'pointer' : o ? 'nwse-resize' : hitText(x, y) >= 0 ? 'move' : 'grab'; }
+  if (!ptr.has(e.pointerId) || !act) return; const [x, y] = at(e), o = ptr.get(e.pointerId); ptr.set(e.pointerId, [x, y]); const { t } = act, H = cv.height;
+  if (act.k === 'text') { t.x = clampPan(t.x + (x - o[0]) / W); t.y = clampPan(t.y + (y - o[1]) / H); }
+  else if (act.k === 'photo') pan(x - o[0], y - o[1]);
+  else if (act.k === 'handle') { const dx = x - t.x * W, dy = y - t.y * H; t.size = Math.round(Math.min(420, Math.max(30, act.s * Math.hypot(dx, dy) / act.d))); t.rot = wrap(act.r + (Math.atan2(dy, dx) - act.a) * 180 / Math.PI); if (Math.abs(t.rot) < 3) t.rot = 0; }
+  else if (ptr.size === 2) { const [a, b] = [...ptr.values()], q = Math.hypot(a[0] - b[0], a[1] - b[1]) / act.d; if (t) { t.size = Math.round(Math.min(420, Math.max(30, act.s * q))); t.rot = wrap(act.r + (Math.atan2(b[1] - a[1], b[0] - a[0]) - act.a) * 180 / Math.PI); } else S.zoom = Math.round(Math.min(400, Math.max(100, act.z * q))); }
+  sync();
+};
+cv.onpointerup = cv.onpointercancel = e => { ptr.delete(e.pointerId); act = null; if (!ptr.size) commit(); };
+let wt; cv.addEventListener('wheel', e => { e.preventDefault(); S.zoom = Math.round(Math.min(400, Math.max(100, S.zoom * Math.exp(-e.deltaY / 600)))); sync(); clearTimeout(wt); wt = setTimeout(commit, 300); }, { passive: false });
+cv.onkeydown = e => { const t = cur(), k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!t) return; if (k) { e.preventDefault(); const n = e.shiftKey ? .02 : .004; t.x = clampPan(t.x + k[0] * n); t.y = clampPan(t.y + k[1] * n); ui = true; sync(); commit(); } else if (/^(Delete|Backspace)$/.test(e.key)) { e.preventDefault(); del(); } };
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !/^text/.test(e.target.type || '')) { e.preventDefault(); $('undo').click(); } });
+
+/* photo in: stays on this device */
+const load = f => {
+  if (!f) return; const u = URL.createObjectURL(f), i = new Image();
+  i.onload = () => { const z = Math.min(1, 2400 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * z); c.height = Math.round(i.naturalHeight * z); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); photo = c; own = true; toned = null; URL.revokeObjectURL(u); S.zoom = 100; S.px = S.py = .5; commit(); sync(); say('Drag to move, scroll or pinch to zoom.'); };
+  i.onerror = () => { URL.revokeObjectURL(u); say('This file didn’t open. Try a JPG, PNG or WebP.'); }; i.src = u;
+};
+$('add').onclick = () => $('file').click(); $('file').onchange = e => { load(e.target.files[0]); e.target.value = ''; };
+addEventListener('dragover', e => { e.preventDefault(); $('stage').classList.add('over'); }); addEventListener('dragleave', () => $('stage').classList.remove('over'));
+addEventListener('drop', e => { e.preventDefault(); $('stage').classList.remove('over'); load(e.dataTransfer.files[0]); });
+addEventListener('paste', e => { const f = [...e.clipboardData.files].find(f => /^image/.test(f.type)); if (f) load(f); });
+
+/* image out: 2160 px wide */
+const png = () => new Promise((ok, no) => { const c = document.createElement('canvas'), k = 2; c.width = W * k; c.height = RATIO[S.ratio] * k; render(c.getContext('2d'), k, false); ornKey = ''; c.toBlob(b => b ? ok(b) : no(Error('empty')), 'image/png'); });
+let hosted = null; // set only when the page runs inside Claude
+const out = async (data, filename) => {
+  if (window.claude) { hosted ||= await claude.use('downloads'); if (!hosted) return say('Saving isn’t available in this view.'); await hosted.save({ filename, data }); return; }
+  if (/Instagram|FBA[NV]|KAKAOTALK|Line\/|TikTok|musical_ly|Threads|Snapchat|Pinterest/i.test(navigator.userAgent) && /png/.test(data.type)) return hold(data);
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(data), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9e3);
+};
+// apps such as Instagram block downloads, so show the picture for a long press instead
+const hold = b => new Promise(ok => { const f = new FileReader(); f.onload = () => { $('holdimg').src = f.result; $('hold').showModal(); ok(); }; f.readAsDataURL(b); });
+$('holdx').onclick = () => $('hold').close();
+const busy = async (b, fn) => { b.disabled = true; try { await fn(); } catch (e) { if (e?.name !== 'AbortError') say('That didn’t go through. Please try again.'); } b.disabled = false; draw(); };
+$('save').onclick = () => busy($('save'), async () => { await out(await png(), 'gothic-frame.png'); });
+$('svg').onclick = () => busy($('svg'), async () => { const f = frameD(S.frame, RATIO[S.ratio]); await out(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f.vb.join(' ')}"><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${f.vb[0]}" height="${f.vb[1]}">${f.layers.map(([t, d]) => `<path fill="${t === 'b' ? '#000' : '#fff'}" d="${d}"/>`).join('')}</mask><rect width="${f.vb[0]}" height="${f.vb[1]}" fill="${S.fcol === 'silver' ? '#c9ccd4' : S.fcol}" opacity="${S.fop / 100}" mask="url(#m)"/></svg>`], { type: 'image/svg+xml' }), S.frame + '.svg'); });
+try { if (!window.claude && navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] })) $('share').hidden = false; } catch {}
+$('share').onclick = () => busy($('share'), async () => { await navigator.share({ files: [new File([await png()], 'gothic-frame.png', { type: 'image/png' })] }); });
+
+/* title ornament, drawn with the frame pen */
+{ const mk = (w, h, fn) => { const p = new FramePen(7); fn(p); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><mask id="o${w}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">${p.layers.map(([t, d]) => `<path fill="${t === 'b' ? '#000' : '#fff'}" d="${d}"/>`).join('')}</mask><rect width="${w}" height="${h}" fill="#efe9e4" mask="url(#o${w})"/></svg>`; };
+  $('orn').innerHTML = mk(760, 120, p => { p.mirror(760, () => { p.vine(338, 66, Math.PI + .28, 190, -4.2, 6, 2, 1); p.vine(340, 58, Math.PI - .5, 120, 4.4, 5, 1, 1); p.blade(330, 62, Math.PI, 310, 9, 0); p.star(150, 62, 18, 11); p.bead(84, 62, 3.4); p.bead(66, 62, 2.4); }); p.skull(380, 56, .36); }); }
+
+/* Unicode text */
+const HOLES = { C: 'ℭ', H: 'ℌ', I: 'ℑ', R: 'ℜ', Z: 'ℨ' };
+const map = (up, lo, holes = {}) => s => s.replace(/[A-Za-z]/g, c => holes[c] || String.fromCodePoint(c < 'a' ? up + c.charCodeAt() - 65 : lo + c.charCodeAt() - 97));
+const UNI = [['Gothic', map(0x1D504, 0x1D51E, HOLES)], ['Bold gothic', map(0x1D56C, 0x1D586)], ['Script', map(0x1D4D0, 0x1D4EA)], ['Daggers', s => '†\u2009' + map(0x1D504, 0x1D51E, HOLES)(s) + '\u2009†']];
+const rows = UNI.map(([n, f]) => { const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('button'); b.textContent = 'Copy'; b.ariaLabel = 'Copy ' + n; b.onclick = async () => { try { await navigator.clipboard.writeText(s.textContent); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren(s); b.textContent = 'Press copy'; } setTimeout(() => b.textContent = 'Copy', 1600); }; d.append(s, b); $('uout').append(d); return () => s.textContent = f($('uin').value); });
+$('uin').oninput = () => rows.forEach(f => f()); rows.forEach(f => f());
+
+window.claude?.hot?.snapshot?.(() => ({ S, u: $('uin').value }));
+const start = d => { if (d?.S?.texts) S = { ...S, ...d.S }; if (d?.u) { $('uin').value = d.u; rows.forEach(f => f()); } last = JSON.stringify(S); sync(); };
+tab('frame'); start(); if (window.claude?.hot?.ready) claude.hot.ready(start); else if (window.claude?.hot?.data) start(claude.hot.data);
+Promise.allSettled(FONTS.map(f => document.fonts.load(`40px "${f[0]}"`))).then(() => { fontsReady = 1; sync(); });
+}
+</script>
+</body>
+</html>
