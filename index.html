@@ -87,7 +87,7 @@ input[type=text],textarea{width:100%;min-height:48px;background:#111012;border:1
 .tip{margin:0;color:var(--dim);font-size:16px}
 .tabs{display:none}
 dialog{background:#0b0a0b;color:var(--ink);border:1px solid var(--line);padding:16px;max-width:min(92vw,460px);text-align:center}
-dialog::backdrop{background:rgba(0,0,0,.86)}dialog img{display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;-webkit-touch-callout:default}dialog p{margin:0 0 12px}
+dialog::backdrop{background:rgba(0,0,0,.86)}dialog img{display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;-webkit-touch-callout:default}dialog p{margin:0 0 12px}dialog img{max-height:58vh}
 @media(max-width:1120px) and (min-width:861px){.app{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.stage{grid-column:1;grid-row:1/3}.f{grid-column:2;grid-row:1}.side{grid-column:2;grid-row:2}}
 /* phones: one fixed screen; only the open panel scrolls */
 @media(max-width:860px){
@@ -96,7 +96,7 @@ body{position:fixed;inset:0 0 auto;height:100vh;height:var(--vh,100dvh);display:
 header{flex:none;padding:10px 16px 8px}h1{font-size:30px}#orn,header p{display:none}
 .app{flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;padding:0;margin:0;width:100%;align-items:stretch}
 .stage{position:static;grid-row:1;grid-column:1;padding:8px 16px 10px;gap:8px;background:#060607;border-block:1px solid var(--line)}
-#cv{max-height:calc(var(--vh,100dvh)*.42);box-shadow:none}.stage p{display:none}.acts{gap:6px}.acts button{padding-inline:12px}
+#cv{max-height:calc(var(--vh,100dvh)*.42);box-shadow:none}.stage p{display:none}.stage p.bad{display:block;position:fixed;left:16px;right:16px;bottom:74px;z-index:9;background:var(--wine);padding:12px}.acts{gap:6px}.acts button{padding-inline:12px}
 .side{display:contents}
 .p{grid-row:2;grid-column:1;align-content:start;grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0;padding:14px 16px 22px;background:#080809}
 .p h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -179,7 +179,7 @@ footer{background:rgba(6,6,7,.8);padding:30px 20px 40px;text-align:center;font-s
 </footer>
 </div>
 <nav class="tabs" aria-label="Tools"><button data-t="frame">Frame</button><button data-t="text">Text</button><button data-t="photo">Photo</button><button data-t="copy">Copy font</button></nav>
-<dialog id="hold"><img id="holdimg" alt="Your finished image"><p>Press and hold the image to save it.</p><button id="holdx">Close</button></dialog>
+<dialog id="hold"><img id="holdimg" alt="Your finished image"><p id="holdmsg"></p><div class="row"><button id="holds" class="main">Save image</button><button id="holdsh">Share</button><button id="holdx">Close</button></div></dialog>
 <script src="sample.js"></script>
 <script src="frames.js"></script>
 <script>
@@ -199,7 +199,7 @@ try { const o = JSON.parse(localStorage.getItem(KEY)); if (o?.texts) S = { ...S,
 const past = []; let last = JSON.stringify(S);
 const commit = () => { const n = JSON.stringify(S); if (n === last) return; past.push(last); if (past.length > 80) past.shift(); last = n; $('undo').disabled = false; try { localStorage.setItem(KEY, n); } catch {} };
 $('undo').onclick = () => { if (!past.length) return; last = past.pop(); S = JSON.parse(last); $('undo').disabled = !past.length; try { localStorage.setItem(KEY, last); } catch {} sync(); };
-const say = m => { $('msg').textContent = m; };
+let st; const say = (m, bad) => { $('msg').textContent = m; $('msg').classList.toggle('bad', !!bad); clearTimeout(st); if (bad) st = setTimeout(() => $('msg').classList.remove('bad'), 4500); };
 
 /* photo: scaled once, toned once per mood */
 let photo = Object.assign(document.createElement('canvas'), { width: 4, height: 5 }), own = false, toned = null, tonedKey = '';
@@ -360,7 +360,7 @@ addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z'
 const load = f => {
   if (!f) return; const u = URL.createObjectURL(f), i = new Image();
   i.onload = () => { const z = Math.min(1, 2400 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * z); c.height = Math.round(i.naturalHeight * z); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); photo = c; own = true; toned = null; URL.revokeObjectURL(u); S.zoom = 100; S.px = S.py = .5; commit(); sync(); say('Drag to move, scroll or pinch to zoom.'); };
-  i.onerror = () => { URL.revokeObjectURL(u); say('This file didn’t open. Try a JPG, PNG or WebP.'); }; i.src = u;
+  i.onerror = () => { URL.revokeObjectURL(u); say('This file didn’t open. Try a JPG, PNG or WebP.', 1); }; i.src = u;
 };
 $('add').onclick = () => $('file').click(); $('file').onchange = e => { load(e.target.files[0]); e.target.value = ''; };
 addEventListener('dragover', e => { e.preventDefault(); $('stage').classList.add('over'); }); addEventListener('dragleave', () => $('stage').classList.remove('over'));
@@ -368,21 +368,31 @@ addEventListener('drop', e => { e.preventDefault(); $('stage').classList.remove(
 addEventListener('paste', e => { const f = [...e.clipboardData.files].find(f => /^image/.test(f.type)); if (f) load(f); });
 
 /* image out: 2160 px wide */
-const png = () => new Promise((ok, no) => { const c = document.createElement('canvas'), k = 2; c.width = W * k; c.height = RATIO[S.ratio] * k; render(c.getContext('2d'), k, false); ornKey = ''; c.toBlob(b => b ? ok(b) : no(Error('empty')), 'image/png'); });
+const encode = k => new Promise((ok, no) => { const c = document.createElement('canvas'); c.width = Math.round(W * k); c.height = Math.round(RATIO[S.ratio] * k); const g = c.getContext('2d'); render(g, k, false); ornKey = frKey = ''; if (!g.getImageData(1, 1, 1, 1).data[3]) return no(Error('blank')); c.toBlob(b => { c.width = c.height = 0; b && b.size > 5e3 ? ok(b) : no(Error('empty')); }, 'image/png'); });
+// the file must open again before anyone gets it; low-memory phones fall back to a smaller size
+const png = async () => { let err; for (const k of [2, 1.5, 1]) { let u; try { const b = await encode(k), i = new Image(); u = URL.createObjectURL(b); i.src = u; await i.decode(); if (i.naturalWidth !== Math.round(W * k)) throw Error('size'); return b; } catch (e) { err = e; } finally { if (u) URL.revokeObjectURL(u); } } throw err; };
+// a phone may still be writing the file, or waiting for a tap on its own prompt, long after the click: keep recent files alive
+const alive = []; const keep = b => { const u = URL.createObjectURL(b); alive.push(u); if (alive.length > 4) URL.revokeObjectURL(alive.shift()); return u; };
+const inApp = /Instagram|FBA[NV]|KAKAOTALK|Line\/|TikTok|musical_ly|Threads|Snapchat|Pinterest/i.test(navigator.userAgent), phone = matchMedia('(pointer: coarse)').matches;
 let hosted = null; // set only when the page runs inside Claude
 const out = async (data, filename) => {
   if (window.claude) { hosted ||= await claude.use('downloads'); if (!hosted) return say('Saving isn’t available in this view.'); await hosted.save({ filename, data }); return; }
-  if (/Instagram|FBA[NV]|KAKAOTALK|Line\/|TikTok|musical_ly|Threads|Snapchat|Pinterest/i.test(navigator.userAgent) && /png/.test(data.type)) return hold(data);
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(data), download: filename }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9e3);
+  if (inApp && /png/.test(data.type)) return hold(data);
+  const a = Object.assign(document.createElement('a'), { href: keep(data), download: filename }); a.style.display = 'none'; document.body.append(a); a.click(); setTimeout(() => a.remove(), 1e3);
 };
-// apps such as Instagram block downloads, so show the picture for a long press instead
-const hold = b => new Promise(ok => { const f = new FileReader(); f.onload = () => { $('holdimg').src = f.result; $('hold').showModal(); ok(); }; f.readAsDataURL(b); });
+// phones see the finished picture first, with every way to keep it: save, share or a long press
+let done = null; const fileOf = b => new File([b], 'gothic-frame.png', { type: 'image/png' });
+const canShare = (() => { try { return !window.claude && !!navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] }); } catch { return false; } })();
+const hold = b => new Promise((ok, no) => { done = b; const show = u => { $('holdimg').src = u; $('holdmsg').textContent = inApp ? 'Press and hold the image to save it.' : 'Your image is ready. Save it here, or press and hold the picture.'; $('holds').hidden = inApp; $('holdsh').hidden = !canShare; if (!$('hold').open) $('hold').showModal(); ok(); };
+  if (!inApp) return show(keep(b)); const f = new FileReader(); f.onload = () => show(f.result); f.onerror = no; f.readAsDataURL(b); });
+$('holds').onclick = async () => { try { await out(done, 'gothic-frame.png'); $('holdmsg').textContent = 'Saving to your downloads. If it doesn’t appear, press and hold the picture.'; } catch { $('holdmsg').textContent = 'That didn’t save. Press and hold the picture instead.'; } };
+$('holdsh').onclick = async () => { try { await navigator.share({ files: [fileOf(done)] }); } catch (e) { if (e?.name !== 'AbortError') $('holdmsg').textContent = 'Sharing isn’t available here. Press and hold the picture instead.'; } };
 $('holdx').onclick = () => $('hold').close();
-const busy = async (b, fn) => { b.disabled = true; try { await fn(); } catch (e) { if (e?.name !== 'AbortError') say('That didn’t go through. Please try again.'); } b.disabled = false; draw(); };
-$('save').onclick = () => busy($('save'), async () => { await out(await png(), 'gothic-frame.png'); });
+const busy = async (b, fn) => { b.disabled = true; try { await fn(); } catch (e) { if (e?.name !== 'AbortError') say('That didn’t go through. Please try again.', 1); } b.disabled = false; draw(); };
+$('save').onclick = () => busy($('save'), async () => { const b = await png(); await (phone || inApp ? hold(b) : out(b, 'gothic-frame.png')); });
 $('svg').onclick = () => busy($('svg'), async () => { const f = frameD(S.frame, RATIO[S.ratio]); await out(new Blob([`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f.vb.join(' ')}"><mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${f.vb[0]}" height="${f.vb[1]}">${f.layers.map(([t, d]) => `<path fill="${t === 'b' ? '#000' : '#fff'}" d="${d}"/>`).join('')}</mask><rect width="${f.vb[0]}" height="${f.vb[1]}" fill="${S.fcol === 'silver' ? '#c9ccd4' : S.fcol}" opacity="${S.fop / 100}" mask="url(#m)"/></svg>`], { type: 'image/svg+xml' }), S.frame + '.svg'); });
-try { if (!window.claude && navigator.canShare?.({ files: [new File([''], 'a.png', { type: 'image/png' })] })) $('share').hidden = false; } catch {}
-$('share').onclick = () => busy($('share'), async () => { await navigator.share({ files: [new File([await png()], 'gothic-frame.png', { type: 'image/png' })] }); });
+$('share').hidden = !canShare || phone;
+$('share').onclick = () => busy($('share'), async () => { await navigator.share({ files: [fileOf(await png())] }); });
 
 /* title ornament, drawn with the frame pen */
 { const mk = (w, h, fn) => { const p = new FramePen(7); fn(p); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><mask id="o${w}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">${p.layers.map(([t, d]) => `<path fill="${t === 'b' ? '#000' : '#fff'}" d="${d}"/>`).join('')}</mask><rect width="${w}" height="${h}" fill="#efe9e4" mask="url(#o${w})"/></svg>`; };
