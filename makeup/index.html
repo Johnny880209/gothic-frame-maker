@@ -139,6 +139,6 @@ header{padding:10px 16px 10px}h1{font-size:30px}#orn,header p{display:none}.site
 <script>{ const $ = id => document.getElementById(id); { const mk = (w, h, fn) => { const p = new FramePen(7); fn(p); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><mask id="o${w}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">${p.layers.map(([t, d]) => `<path fill="${t === 'b' ? '#000' : '#fff'}" d="${d}"/>`).join('')}</mask><rect width="${w}" height="${h}" fill="#efe9e4" mask="url(#o${w})"/></svg>`; };
   $('orn').innerHTML = mk(760, 120, p => { p.mirror(760, () => { p.vine(338, 66, Math.PI + .28, 190, -4.2, 6, 2, 1); p.vine(340, 58, Math.PI - .5, 120, 4.4, 5, 1, 1); p.blade(330, 62, Math.PI, 310, 9, 0); p.star(150, 62, 18, 11); p.bead(84, 62, 3.4); p.bead(66, 62, 2.4); }); p.skull(380, 56, .36); }); }
 if (location.protocol === 'file:') document.querySelectorAll('.site a,.home').forEach(a => a.href = a.href.replace(/\/$/, '/index.html')); }</script>
-<script src="engine/canon.js"></script><script src="engine/face_mesh.js"></script><script src="designs.js"></script><script src="doll.js"></script><script src="app.js"></script>
+<script src="engine/canon.js"></script><script src="engine/face_mesh.js"></script><script src="designs.js?v=cac840b8"></script><script src="doll.js?v=9caa3ded"></script><script src="app.js?v=3dd28f2e"></script>
 </body>
 </html>
