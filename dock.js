@@ -48,7 +48,9 @@ window.Dock = ({ tabs, over, full }) => {
   const edges = () => { const m = subs.scrollWidth - subs.clientWidth; subs.classList.toggle('l', subs.scrollLeft > 4); subs.classList.toggle('r', subs.scrollLeft < m - 4); }; subs.addEventListener('scroll', edges, { passive: true }); addEventListener('resize', edges);
   const go = (id, show) => { const t = tabs.find(t => t.id === id); if (tab !== id) { tab = id; body.dataset.tab = t.page ? 'copy' : id; for (const b of top.children) b.setAttribute('aria-pressed', b.dataset.t === id);
       subs.replaceChildren(...(t.items || []).map(i => { const b = face(el('button'), i); if (i.press) return link(b, i); b.dataset.o = i.open; b.setAttribute('aria-expanded', false); b.onclick = () => { open(sub === i.open ? '' : i.open); b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }; return b; })); subs.scrollLeft = 0; edges(); } open(show ?? t.start ?? ''); };
-  top.append(...tabs.map(t => { const b = el('button'); b.type = 'button'; b.dataset.t = t.id; b.textContent = t.label; b.onclick = () => go(t.id); return b; }));
+  top.append(...tabs.map(t => { const b = el('button'); b.type = 'button'; b.dataset.t = t.id; b.textContent = t.label; b.onclick = () => go(t.id);
+    // a dot on the tab that holds the next step, until it is done
+    const h = t.items?.find(i => i.hot); if (h) { const e = q(h.hot), f = () => b.classList.toggle('todo', e.classList.contains('main')); f(); new MutationObserver(f).observe(e, { attributes: true }); } return b; }));
   // small round buttons on the picture; the last word is only for screen readers and tooltips
   const round = i => { const b = face(el('button', i.main ? 'go' : ''), i); b.ariaLabel = b.title = i.label; return b; };
   // whole picture, no menus: the browser's own full screen where it exists, the full window everywhere else
