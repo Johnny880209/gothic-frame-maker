@@ -7,7 +7,7 @@ let sayT; const say = (m, bad) => { $('msg').textContent = m; $('msg').classList
 const dock = Dock({ tabs: [
   { id: 'design', label: 'Design', start: 'looks', items: [{ label: 'Add photo', icon: 'gallery', press: '#photo', hot: '#up' }, { label: 'Camera', icon: 'camera', press: '#cam', close: 1, follow: b => /Stop/.test(b.textContent) ? 'Stop' : 'Camera' }, { label: 'Looks', icon: 'face', open: 'looks' }, { label: 'My design', icon: 'add', press: '#chart' }, { label: 'Adjust fit', icon: 'points', press: '#adjust', close: 1 }, { label: 'Add frame', icon: 'frame', press: '#toframe' }] },
   { id: 'makeup', label: 'Makeup', items: [{ label: 'Strength', icon: 'strength', open: 'str' }, { label: 'Blend', icon: 'blend', open: 'blend' }, { label: 'Pale skin', icon: 'pale', open: 'pale' }, { label: 'Eye color', icon: 'eye', press: '#eyes' }] },
-  { id: 'face', label: 'Face', items: [{ label: 'Zoom to face', icon: 'zoom', press: '#zface' }, { label: 'Fit photo', icon: 'fit', press: '#zfit' }, { label: 'Find face', icon: 'face', press: '#refind', follow: b => b.textContent }] },
+  { id: 'face', label: 'Face', items: [{ label: 'Close-up', icon: 'zoom', press: '#zface' }, { label: 'Fit photo', icon: 'fit', press: '#zfit' }, { label: 'Find face', icon: 'face', press: '#refind', follow: b => b.textContent }] },
   { id: 'guide', label: 'Guide', page: 1 }],
   over: [{ label: 'Hold to see before', icon: 'before', press: '#compare', hold: 1 }, 'full', { label: 'Save', icon: 'save', press: '#save', main: 1 }] });
 $('frame').addEventListener('pointerdown', () => dock.hide());

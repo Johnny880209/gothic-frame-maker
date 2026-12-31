@@ -44,8 +44,10 @@ window.Dock = ({ tabs, over, full }) => {
   let tab = '', sub = '';
   const values = () => document.querySelectorAll('.sl').forEach(l => { const r = l.querySelector('input'); let o = l.querySelector('output'); if (!o) l.append(o = el('output')); o.textContent = r.value; });
   const open = id => { sub = id; for (const b of subs.children) if (b.dataset.o) b.setAttribute('aria-expanded', b.dataset.o === id); document.querySelectorAll('.p').forEach(p => { let any = false; for (const c of p.children) { const on = !!id && c.dataset.g === id; c.toggleAttribute('data-on', on); any ||= on; } p.toggleAttribute('data-on', any); }); values(); };
+  // fade the side that has more to swipe to
+  const edges = () => { const m = subs.scrollWidth - subs.clientWidth; subs.classList.toggle('l', subs.scrollLeft > 4); subs.classList.toggle('r', subs.scrollLeft < m - 4); }; subs.addEventListener('scroll', edges, { passive: true }); addEventListener('resize', edges);
   const go = (id, show) => { const t = tabs.find(t => t.id === id); if (tab !== id) { tab = id; body.dataset.tab = t.page ? 'copy' : id; for (const b of top.children) b.setAttribute('aria-pressed', b.dataset.t === id);
-      subs.replaceChildren(...(t.items || []).map(i => { const b = face(el('button'), i); if (i.press) return link(b, i); b.dataset.o = i.open; b.setAttribute('aria-expanded', false); b.onclick = () => open(sub === i.open ? '' : i.open); return b; })); subs.scrollLeft = 0; } open(show ?? t.start ?? ''); };
+      subs.replaceChildren(...(t.items || []).map(i => { const b = face(el('button'), i); if (i.press) return link(b, i); b.dataset.o = i.open; b.setAttribute('aria-expanded', false); b.onclick = () => { open(sub === i.open ? '' : i.open); b.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); }; return b; })); subs.scrollLeft = 0; edges(); } open(show ?? t.start ?? ''); };
   top.append(...tabs.map(t => { const b = el('button'); b.type = 'button'; b.dataset.t = t.id; b.textContent = t.label; b.onclick = () => go(t.id); return b; }));
   // small round buttons on the picture; the last word is only for screen readers and tooltips
   const round = i => { const b = face(el('button', i.main ? 'go' : ''), i); b.ariaLabel = b.title = i.label; return b; };
@@ -55,6 +57,6 @@ window.Dock = ({ tabs, over, full }) => {
     try { const p = on ? root.requestFullscreen?.({ navigationUI: 'hide' }) : D.fullscreenElement && D.exitFullscreen(); p?.catch?.(() => {}); } catch {} setTimeout(() => dispatchEvent(new Event('resize')), 60); };
   wide.classList.add('wide'); wide.onclick = () => setFull(!isFull()); D.addEventListener('fullscreenchange', () => { if (!D.fullscreenElement) setFull(false); }); addEventListener('keydown', e => e.key === 'Escape' && setFull(false)); small.addEventListener('change', () => setFull(false));
   low.append(...over.map(i => i === 'full' ? wide : link(round(i), i))); q('.stage').append(low);
-  body.append(nav); document.addEventListener('input', e => e.target.type === 'range' && values()); go(tabs[0].id);
+  body.append(nav); setTimeout(edges); document.addEventListener('input', e => e.target.type === 'range' && values()); go(tabs[0].id);
   return { go, values, hide: () => small.matches && open(''), small };
 };
