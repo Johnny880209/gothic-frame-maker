@@ -20,3 +20,12 @@ Open `index.html`. There is no build step and no server code.
 - `designs.js` draws the six built-in designs; `thumbs/` holds their previews
 - `doll.js` holds the sample face
 - `engine/` is MediaPipe Face Mesh (Apache License 2.0, see `engine/NOTICE.txt`), loaded only when a face has to be found
+
+## Font generator
+
+`font/` turns typed text into gothic Unicode letters to copy and paste (https://gothicframemaker.com/font/).
+
+## Shared
+
+- `menu.js`, `menu.css`: page links and the phone menu
+- `dock.js`, `dock.css`: the two-level phone toolbar on the frame and makeup pages

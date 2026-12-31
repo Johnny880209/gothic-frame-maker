@@ -1,0 +1,8 @@
+/* phones: title on the left, menu button on the right */
+header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 3px 0 14px;text-align:left}
+h1{font-size:clamp(20px,6.4vw,28px);white-space:nowrap}#orn,header p,.site{display:none}
+.burger{display:grid;place-items:center;flex:none;width:46px;height:46px;min-height:46px;padding:0;border:0;background:none}.burger svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+dialog.menu{inset:0 0 0 auto;margin:0;width:min(84vw,330px);max-width:none;height:100vh;height:100dvh;max-height:none;padding:0 0 24px;border:0;border-left:1px solid var(--line);background:#0b0a0b;text-align:left;overflow-y:auto;overscroll-behavior:contain}dialog.menu[open]{display:flex;flex-direction:column;animation:in .18s ease-out}@keyframes in{from{transform:translateX(30px);opacity:0}}
+.menu::backdrop{background:rgba(0,0,0,.66)}.menu>.burger{align-self:flex-end;margin-right:3px}
+.menu nav a{display:block;padding:13px 20px;color:var(--ink);text-decoration:none;border-top:1px solid var(--line);line-height:1.2}.menu nav a:last-child{border-bottom:1px solid var(--line)}.menu nav b{display:block;font-size:22px;font-weight:600}.menu nav span{font-size:16px;color:var(--dim)}.menu nav a[aria-current]{box-shadow:inset 4px 0 var(--wine-lit);background:#161214}
+.menu-foot{margin-top:auto;padding:28px 20px 0;font-size:15px;line-height:1.4;color:var(--dim)}.menu-foot p{margin:0 0 9px}.menu-foot .by{font-size:19px;color:var(--ink)}.menu-foot a{color:inherit;text-underline-offset:3px;overflow-wrap:anywhere}
