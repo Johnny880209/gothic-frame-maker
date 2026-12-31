@@ -91,28 +91,12 @@ input[type=text],textarea{width:100%;min-height:48px;background:#111012;border:1
 dialog{background:#0b0a0b;color:var(--ink);border:1px solid var(--line);padding:16px;max-width:min(92vw,460px);text-align:center}
 dialog::backdrop{background:rgba(0,0,0,.86)}dialog img{display:block;max-width:100%;max-height:66vh;margin:0 auto 12px;-webkit-touch-callout:default}dialog p{margin:0 0 12px}dialog img{max-height:58vh}
 @media(max-width:1120px) and (min-width:861px){.app{grid-template-columns:minmax(0,1fr) minmax(0,340px)}.stage{grid-column:1;grid-row:1/3}.f{grid-column:2;grid-row:1}.side{grid-column:2;grid-row:2}}
-/* phones: one fixed screen; only the open panel scrolls */
+.dock,.sl output{display:none}
 @media(max-width:860px){
-html,body{overflow:hidden;overscroll-behavior:none}
-body{position:fixed;inset:0 0 auto;height:100vh;height:var(--vh,100dvh);display:flex;flex-direction:column}
 header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 14px;text-align:left}h1{font-size:clamp(18px,5.8vw,26px);white-space:nowrap}#orn,header p{display:none}.site{margin:0;gap:0}.site a,.site a[aria-current]{display:flex;align-items:center;min-width:0;height:46px;padding:0 9px;font-size:17px;border:0;background:none;color:var(--ink);text-shadow:0 1px 8px #000}.site a:not([aria-current]){opacity:.72}.site a[aria-current]{box-shadow:inset 0 -3px var(--ink)}
-.app{flex:1;min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:0;padding:0;margin:0;width:100%;align-items:stretch}
-.stage{position:static;grid-row:1;grid-column:1;padding:8px 16px 10px;gap:8px;background:#060607;border-block:1px solid var(--line)}
-#cv{max-height:calc(var(--vh,100dvh)*.42);box-shadow:none}.stage p{display:none}.stage p.bad{display:block;position:fixed;left:16px;right:16px;bottom:74px;z-index:9;background:var(--wine);padding:12px}.acts{gap:6px}.acts button{padding-inline:12px}
-.side{display:contents}
-.p{grid-row:2;grid-column:1;align-content:start;grid-auto-rows:max-content;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:0;padding:14px 16px 22px;background:#080809}
-.p h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-body:not([data-tab=frame]) .f,body:not([data-tab=text]) .t,body:not([data-tab=photo]) .ph,body[data-tab=copy] .app,body:not([data-tab=copy]) .more{display:none}
-.more{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid var(--line)}
-.frames{display:flex;overflow-x:auto;gap:10px;margin:0 -16px;padding:3px 16px 8px;scroll-padding:16px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
-.frames button,.frames button[data-v=none]{flex:0 0 78px;scroll-snap-align:start}.frames button[data-v=none]{align-self:stretch;margin-bottom:26px}
-.sw button,input[type=color]{width:44px;height:44px}
-.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:#0b0a0b;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{min-height:54px;border:0;border-radius:0;font-weight:600;padding:6px 2px}
-.kb header,.kb .tabs,.kb .acts{display:none}
 }
-@media(max-width:860px) and (orientation:landscape) and (max-height:520px){header{display:none}.app{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:minmax(0,1fr)}.stage{align-content:center;border-block:0}.p{grid-row:1;grid-column:2}#cv{max-height:calc(var(--vh,100dvh) - 130px)}.tabs button{min-height:44px}}
 </style>
+<link rel="stylesheet" href="dock.css?v=a212c3d9" media="(max-width:860px)">
 <header>
   <h1>Gothic frame maker</h1>
   <div id="orn"></div>
@@ -121,10 +105,10 @@ body:not([data-tab=frame]) .f,body:not([data-tab=text]) .t,body:not([data-tab=ph
 </header>
 <main class="app">
   <section class="p f"><h2>Frame</h2>
-    <div class="frames" id="frames"></div>
-    <div class="sw" id="fcol"></div>
-    <div class="row" id="finish"></div>
-    <label class="sl">Opacity<input id="fop" type="range" min="5" max="100"></label>
+    <div class="frames" id="frames" data-g="frames"></div>
+    <div class="sw" id="fcol" data-g="color"></div>
+    <div class="row" id="finish" data-g="finish"></div>
+    <label class="sl" data-g="opacity">Opacity<input id="fop" type="range" min="5" max="100"></label>
     <div class="row"><button id="flip" aria-pressed="false">Mirror</button><button id="reset">Reset</button></div>
   </section>
   <div class="stage" id="stage">
@@ -140,19 +124,19 @@ body:not([data-tab=frame]) .f,body:not([data-tab=text]) .t,body:not([data-tab=ph
   </div>
   <div class="side">
     <section class="p t"><h2>Text</h2>
-      <div class="row" id="tlist"></div>
-      <textarea id="txt" rows="2" maxlength="300" aria-label="Text" placeholder="Type here" autocomplete="off"></textarea>
-      <div class="fonts" id="fonts"></div>
-      <div class="sw" id="tcol"></div>
+      <div class="row" id="tlist" data-g="edit"></div>
+      <textarea id="txt" data-g="edit" rows="2" maxlength="300" aria-label="Text" placeholder="Type here" autocomplete="off"></textarea>
+      <div class="fonts" id="fonts" data-g="font"></div>
+      <div class="sw" id="tcol" data-g="tcolor"></div>
       <p class="tip">Select text on the picture, then drag the red handle to resize and rotate it.</p>
       <div class="row"><button id="shd" aria-pressed="true">Shadow</button><button id="dupt">Duplicate</button><button id="delt">Delete</button></div>
     </section>
     <section class="p ph"><h2>Photo</h2>
-      <div class="row" id="ratio"></div>
-      <div class="row" id="mood"></div>
-      <label class="sl">Zoom<input id="zoom" type="range" min="100" max="400"></label>
-      <label class="sl">Grain<input id="grain" type="range" min="0" max="100"></label>
-      <label class="sl">Vignette<input id="vig" type="range" min="0" max="100"></label>
+      <div class="row" id="ratio" data-g="ratio"></div>
+      <div class="row" id="mood" data-g="mood"></div>
+      <label class="sl" data-g="zoom">Zoom<input id="zoom" type="range" min="100" max="400"></label>
+      <label class="sl" data-g="grain">Grain<input id="grain" type="range" min="0" max="100"></label>
+      <label class="sl" data-g="vig">Vignette<input id="vig" type="range" min="0" max="100"></label>
     </section>
   </div>
 </main>
@@ -180,10 +164,10 @@ footer{background:rgba(6,6,7,.8);padding:30px 20px 40px;text-align:center;font-s
   <p>Fonts are used under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p>
 </footer>
 </div>
-<nav class="tabs" aria-label="Tools"><button data-t="frame">Frame</button><button data-t="text">Text</button><button data-t="photo">Photo</button><button data-t="copy">Copy font</button></nav>
 <dialog id="hold"><img id="holdimg" alt="Your finished image"><p id="holdmsg"></p><div class="row"><button id="holds" class="main">Save image</button><button id="holdsh">Share</button><button id="holdx">Close</button></div></dialog>
 <script src="sample.js"></script>
 <script src="frames.js"></script>
+<script src="dock.js?v=51dd4018"></script>
 <script>
 {
 const $ = id => document.getElementById(id), cv = $('cv'), cx = cv.getContext('2d'), W = 1080;
@@ -289,10 +273,14 @@ const draw = () => { raf ||= requestAnimationFrame(() => { raf = 0; const H = RA
 /* controls */
 const press = (el, on) => el.setAttribute('aria-pressed', on);
 const group = (id, items, get, set) => { const el = $(id); el.append(...items.map(([v, label, node]) => { const b = document.createElement('button'); b.dataset.v = v; if (node) node(b); else b.textContent = label; b.onclick = () => { set(v); commit(); sync(); }; return b; })); syncs.push(() => { for (const b of el.children) if (b.dataset.v !== undefined) press(b, b.dataset.v === String(get())); }); };
-let thumbs = 1; const syncs = [], tabs = [...document.querySelectorAll('.tabs button')], tab = v => { document.body.dataset.tab = v; tabs.forEach(b => press(b, b.dataset.t === v)); };
-tabs.forEach(b => b.onclick = () => tab(b.dataset.t));
+let thumbs = 1; const syncs = [], dock = Dock({ tabs: [
+  { id: 'frame', label: 'Frame', start: 'frames', items: [{ label: 'Frames', icon: 'frame', open: 'frames' }, { label: 'Color', icon: 'color', open: 'color' }, { label: 'Finish', icon: 'finish', open: 'finish' }, { label: 'Opacity', icon: 'opacity', open: 'opacity' }, { label: 'Mirror', icon: 'mirror', press: '#flip' }, { label: 'Reset', icon: 'reset', press: '#reset', close: 1 }] },
+  { id: 'text', label: 'Text', items: [{ label: 'Edit', icon: 'edit', open: 'edit' }, { label: 'Font', icon: 'font', open: 'font' }, { label: 'Color', icon: 'color', open: 'tcolor' }, { label: 'Shadow', icon: 'shadow', press: '#shd' }, { label: 'Duplicate', icon: 'copy', press: '#dupt', close: 1 }, { label: 'Delete', icon: 'trash', press: '#delt', close: 1 }] },
+  { id: 'photo', label: 'Photo', items: [{ label: 'Size', icon: 'size', open: 'ratio' }, { label: 'Mood', icon: 'mood', open: 'mood' }, { label: 'Zoom', icon: 'zoom', open: 'zoom' }, { label: 'Grain', icon: 'grain', open: 'grain' }, { label: 'Vignette', icon: 'vignette', open: 'vig' }] },
+  { id: 'copy', label: 'Copy font', page: 1 }],
+  bar: [[{ label: 'Photo', icon: 'photo', press: '#add' }], { label: 'Save', icon: 'save', press: '#save' }, [{ label: 'Undo', icon: 'undo', press: '#undo' }]] });
 // phones: follow the visible height, so the on-screen keyboard shrinks the layout instead of covering it
-{ const v = window.visualViewport, fit = () => { if (v) { document.body.style.setProperty('--vh', Math.round(v.height) + 'px'); document.body.classList.toggle('kb', innerWidth <= 860 && v.scale === 1 && /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'range' && v.height < Math.max(document.documentElement.clientHeight, innerHeight) * .78); if (innerWidth <= 860 && scrollY) scrollTo(0, 0); } draw(); };
+{ const tall = {}, v = window.visualViewport, fit = () => { if (v) { document.body.style.setProperty('--vh', Math.round(v.height) + 'px'); document.body.classList.toggle('kb', innerWidth <= 860 && v.scale === 1 && /^(TEXTAREA|INPUT)$/.test(document.activeElement?.tagName) && document.activeElement.type !== 'range' && v.height < (tall[innerWidth] = Math.max(tall[innerWidth] || 0, document.documentElement.clientHeight, innerHeight)) * .78); if (innerWidth <= 860 && scrollY) scrollTo(0, 0); } draw(); };
   v?.addEventListener('resize', fit); addEventListener('resize', fit); addEventListener('focusout', () => setTimeout(fit, 60)); setTimeout(fit); }
 const cur = () => S.texts[S.sel];
 group('frames', [...FRAMES.map(f => [f.id, f.name]), ['none', 'None']].map(([id, n]) => [id, n, b => { if (id !== 'none') { const c = document.createElement('canvas'); c.width = 216; c.height = 270; c.ariaHidden = true; b.append(c); setTimeout(() => { const g = c.getContext('2d'); g.scale(.2, .2); paint(g, id, 1350, '#efe9e4'); }, 30 * thumbs++); } b.append(n); }]), () => S.frame, v => S.frame = v);
@@ -317,13 +305,13 @@ $('txt').oninput = e => { if (!cur()) { S.texts.push(text({ s: '' })); S.sel = S
 syncs.push(() => { const v = cur()?.s ?? ''; if ($('txt').value !== v) $('txt').value = v; $('delt').disabled = $('dupt').disabled = $('shd').disabled = !cur(); press($('shd'), !!cur() && cur().shadow !== false); list(); press($('flip'), S.flip); });
 $('flip').onclick = () => { S.flip = !S.flip; commit(); sync(); };
 const free = () => [.45, .32, .6, .22, .52, .38, .7, .85].find(y => S.texts.every(t => Math.abs(t.y - y) > .065)) ?? .3 + Math.random() * .4;
-const insert = t => { S.texts.push(t); S.sel = S.texts.length - 1; ui = true; commit(); sync(); $('txt').focus({ preventScroll: true }); $('txt').select(); };
-const addText = () => { const p = cur(); insert(text({ s: 'Your text', font: p?.font || 'UnifrakturCook', color: p?.color || '#efe9e4', size: p ? Math.min(90, p.size) : 102, y: free() })); };
+const insert = (t, type) => { S.texts.push(t); S.sel = S.texts.length - 1; ui = true; commit(); sync(); if (dock.small.matches && !type) return; dock.go('text', 'edit'); $('txt').focus({ preventScroll: true }); $('txt').select(); };
+const addText = () => { const p = cur(); insert(text({ s: 'Your text', font: p?.font || 'UnifrakturCook', color: p?.color || '#efe9e4', size: p ? Math.min(90, p.size) : 102, y: free() }), 1); };
 $('shd').onclick = () => { const p = cur(); if (p) { p.shadow = p.shadow === false; commit(); sync(); } };
 $('dupt').onclick = () => { const p = cur(); if (p) insert({ ...p, y: Math.min(.95, p.y + Math.max(.05, box(p).h / RATIO[S.ratio])) }); };
 const del = () => { if (!cur()) return; S.texts.splice(S.sel, 1); S.sel = Math.max(0, S.texts.length - 1); ui = false; commit(); sync(); };
 $('delt').onclick = del;
-const sync = () => { syncs.forEach(f => f()); draw(); };
+const sync = () => { syncs.forEach(f => f()); dock.values(); draw(); };
 
 // a swipe that starts on a slider scrolls the page and leaves the value alone
 document.querySelectorAll('input[type=range]').forEach(i => { let v = null; i.addEventListener('pointerdown', e => { v = e.pointerType === 'touch' ? i.value : null; }); i.addEventListener('pointercancel', () => { if (v !== null && i.value !== v) { i.value = v; i.dispatchEvent(new Event('input')); } v = null; }); });
@@ -334,13 +322,14 @@ const local = (t, x, y) => { const dx = x - t.x * W, dy = y - t.y * cv.height, a
 const clampPan = v => Math.min(1, Math.max(0, v)), ptr = new Map(); let act = null;
 const pan = (dx, dy) => { const p = photo, z = Math.max(W / p.width, cv.height / p.height) * S.zoom / 100, ox = W - p.width * z, oy = cv.height - p.height * z; if (ox < -1) S.px = clampPan(S.px + dx / ox); if (oy < -1) S.py = clampPan(S.py + dy / oy); };
 cv.onpointerdown = e => {
+  dock.hide();
   cv.setPointerCapture(e.pointerId); const [x, y] = at(e); ptr.set(e.pointerId, [x, y]);
   if (ptr.size === 2) { const [a, b] = [...ptr.values()], t = act?.k === 'text' ? act.t : null; act = { k: 'pinch', t, d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, a: Math.atan2(b[1] - a[1], b[0] - a[0]), z: S.zoom, s: t?.size, r: t?.rot }; return; }
   const t = cur(), on = over(x, y);
   if (on === 'del') { act = null; return del(); }
   if (on === 'size') { const dx = x - t.x * W, dy = y - t.y * cv.height; act = { k: 'handle', t, d: Math.hypot(dx, dy) || 1, a: Math.atan2(dy, dx), s: t.size, r: t.rot }; return; }
   const hit = hitText(x, y);
-  if (hit >= 0) { S.sel = hit; ui = true; tab('text'); act = { k: 'text', t: S.texts[hit] }; } else { ui = false; act = { k: 'photo' }; }
+  if (hit >= 0) { S.sel = hit; ui = true; dock.go('text', ''); act = { k: 'text', t: S.texts[hit] }; } else { ui = false; act = { k: 'photo' }; }
   sync();
 };
 const wrap = d => Math.round(((d + 540) % 360 + 360) % 360 - 180);
@@ -410,7 +399,7 @@ $('uin').oninput = () => rows.forEach(f => f()); rows.forEach(f => f());
 
 window.claude?.hot?.snapshot?.(() => ({ S, u: $('uin').value }));
 const start = d => { if (d?.S?.texts) S = { ...S, ...d.S }; if (d?.u) { $('uin').value = d.u; rows.forEach(f => f()); } last = JSON.stringify(S); sync(); };
-tab('frame'); start(); if (window.claude?.hot?.ready) claude.hot.ready(start); else if (window.claude?.hot?.data) start(claude.hot.data);
+dock.go('frame'); start(); if (window.claude?.hot?.ready) claude.hot.ready(start); else if (window.claude?.hot?.data) start(claude.hot.data);
 // a face finished on the makeup page arrives through this browser's own storage
 const receive = () => { if (location.hash !== '#from-makeup') return; history.replaceState(null, '', location.pathname + location.search); try { const q = indexedDB.open('gothmaker', 1); q.onupgradeneeded = () => { q.result.createObjectStore('designs', { keyPath: 'id' }); q.result.createObjectStore('kv'); }; q.onsuccess = () => { const s = q.result.transaction('kv', 'readwrite').objectStore('kv'), g = s.get('handoff'); g.onsuccess = () => { s.delete('handoff'); q.result.close(); if (g.result) load(g.result, true); }; }; } catch {} };
 receive(); addEventListener('hashchange', receive);

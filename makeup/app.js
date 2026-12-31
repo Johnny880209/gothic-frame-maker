@@ -3,7 +3,14 @@ const $ = i => document.getElementById(i);
 /* this browser's own storage: added designs, and the picture handed to the frame maker */
 const db = (() => { let p; const open = () => p ||= new Promise((ok, no) => { const q = indexedDB.open('gothmaker', 1); q.onupgradeneeded = () => { q.result.createObjectStore('designs', { keyPath: 'id' }); q.result.createObjectStore('kv'); }; q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); return async (store, fn, mode = 'readwrite') => { const d = await open(); return new Promise((ok, no) => { const t = d.transaction(store, mode), q = fn(t.objectStore(store)); t.oncomplete = () => ok(q?.result); t.onerror = t.onabort = () => no(t.error); }); }; })();
 const V = { str: 100, blend: 55, pale: 45, eyes: true };
-const say = (m, bad) => { $('msg').textContent = m; $('msg').classList.toggle('bad', !!bad); };
+let sayT; const say = (m, bad) => { $('msg').textContent = m; $('msg').classList.toggle('bad', !!bad); $('msg').classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => $('msg').classList.remove('on', 'bad'), bad ? 6500 : 4500); };
+const dock = Dock({ tabs: [
+  { id: 'design', label: 'Design', start: 'looks', items: [{ label: 'Looks', icon: 'face', open: 'looks' }, { label: 'Add your own', icon: 'add', press: '#chart' }, { label: 'Adjust fit', icon: 'points', press: '#adjust', close: 1 }] },
+  { id: 'makeup', label: 'Makeup', items: [{ label: 'Strength', icon: 'strength', open: 'str' }, { label: 'Blend', icon: 'blend', open: 'blend' }, { label: 'Pale skin', icon: 'pale', open: 'pale' }, { label: 'Eye color', icon: 'eye', press: '#eyes' }] },
+  { id: 'face', label: 'Face', items: [{ label: 'Zoom to face', icon: 'zoom', press: '#zface' }, { label: 'Fit photo', icon: 'fit', press: '#zfit' }, { label: 'Find face', icon: 'face', press: '#refind', follow: b => b.textContent }] },
+  { id: 'guide', label: 'Guide', page: 1 }],
+  bar: [[{ label: 'Photo', icon: 'photo', press: '#photo', hot: '#up' }, { label: 'Camera', icon: 'camera', press: '#cam', follow: b => /Stop/.test(b.textContent) ? 'Stop' : 'Camera' }], { label: 'Save', icon: 'save', press: '#save' }, [{ label: 'Before', icon: 'before', press: '#compare', hold: 1 }, { label: 'Frame', icon: 'frame', press: '#toframe' }]] });
+$('frame').addEventListener('pointerdown', () => dock.hide());
 /* ---------- face engine (runs in this browser, nothing is uploaded) ---------- */
 const urls = {}; const blobOf = n => urls[n] ||= (() => { const b = atob(ENG[n]), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); delete ENG[n]; return URL.createObjectURL(new Blob([a], { type: n.endsWith('.js') ? 'text/javascript' : n.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream' })); })();
 let fm, res = null, mode = '', chain = Promise.resolve();

@@ -72,19 +72,13 @@ dialog{background:#0b0a0b;color:var(--ink);border:1px solid var(--line);padding:
 #fit{max-width:min(94vw,640px)}#dots{position:relative;aspect-ratio:var(--ar);width:min(84vw,560px,calc(66vh*var(--ar)));margin:0 auto 14px;touch-action:none}#achart{width:100%;height:100%;display:block}#dots i{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;cursor:grab}#dots i:after{content:"";position:absolute;inset:10px;border-radius:50%;background:#fff;border:3px solid #00a2d8}
 .uni{background:#0b0a0b;border-block:1px solid var(--line)}.uni>div{max-width:1180px;margin:auto;padding:44px 20px 52px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px 56px;align-items:start}.uni h2{font-size:42px}.uni ol{margin:0;padding:0;list-style:none}.uni li{border-bottom:1px solid var(--line);padding:12px 0}.uni li:first-child{padding-top:4px}.uni li b{display:block;font-size:20px}.uni p{margin:10px 0 0;color:var(--dim)}.uni a{color:inherit;text-underline-offset:3px}
 footer{background:rgba(6,6,7,.8);padding:30px 20px 40px;text-align:center;font-size:17px}footer p{margin:0 auto 6px;max-width:62ch}footer .by{font-size:24px;margin-bottom:2px}footer .by+p{margin-bottom:18px}footer a{overflow-wrap:anywhere;color:inherit;text-underline-offset:3px}
-/* phones: the face stays in view while the controls scroll below it */
+.dock,.sl output{display:none}
 @media(max-width:860px){
 header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 6px 0 14px;text-align:left}h1{font-size:clamp(18px,5.8vw,26px);white-space:nowrap}#orn,header p{display:none}.site{margin:0;gap:0}.site a,.site a[aria-current]{display:flex;align-items:center;min-width:0;height:46px;padding:0 9px;font-size:17px;border:0;background:none;color:var(--ink);text-shadow:0 1px 8px #000}.site a:not([aria-current]){opacity:.72}.site a[aria-current]{box-shadow:inset 0 -3px var(--ink)}
-.app{grid-template-columns:minmax(0,1fr);gap:0;padding:0}.stage{display:contents}
-#top{position:sticky;top:0;z-index:5;background:#060607;border-block:1px solid var(--line);padding:0 0 8px;gap:6px}#frame{width:min(100%,calc(44vh*var(--ar,.693)));width:min(100%,calc(44svh*var(--ar,.693)));box-shadow:none}#msg{font-size:16px;padding:0 14px}
-#zoom #zin,#zoom #zout,#zval{display:none}#zoom{right:6px;bottom:6px}
-.acts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:12px 16px;background:#080809}.acts>*{grid-column:span 2;padding-inline:4px}
-.p{border-width:0 0 1px;background:#080809;padding:6px 16px 20px}.p h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#list{display:flex;overflow-x:auto;gap:10px;margin:0 -16px;padding:3px 16px 6px;scroll-padding:16px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}#list>*{flex:0 0 96px;scroll-snap-align:start}#add{order:-1}
 .uni>div{grid-template-columns:minmax(0,1fr);padding:24px 16px 28px;gap:14px}.uni h2{font-size:34px}
 }
-@media(max-width:860px) and (orientation:landscape) and (max-height:520px){#frame{width:min(100%,calc(62svh*var(--ar,.693)))}}
 </style>
+<link rel="stylesheet" href="../dock.css?v=a212c3d9" media="(max-width:860px)">
 </head>
 <body>
 <header>
@@ -109,14 +103,15 @@ header{flex:none;display:flex;align-items:center;justify-content:space-between;g
     </div>
   </div>
   <section class="p"><h2>Design</h2>
-    <div id="list"><label class="btn" id="add"><span><b>+</b>Add your own</span><input type="file" id="chart" accept="image/*"></label></div>
+    <div id="list" data-g="looks"><label class="btn" id="add"><span><b>+</b>Add your own</span><input type="file" id="chart" accept="image/*"></label></div>
     <div class="row"><button id="adjust" disabled>Adjust fit</button><button id="eyes" aria-pressed="true">Eye color</button></div>
-    <label class="sl">Strength<input type="range" id="str" min="0" max="100" value="100"></label>
-    <label class="sl">Blend<input type="range" id="blend" min="0" max="100" value="55"></label>
-    <label class="sl">Pale skin<input type="range" id="pale" min="0" max="100" value="45"></label>
+    <label class="sl" data-g="str">Strength<input type="range" id="str" min="0" max="100" value="100"></label>
+    <label class="sl" data-g="blend">Blend<input type="range" id="blend" min="0" max="100" value="55"></label>
+    <label class="sl" data-g="pale">Pale skin<input type="range" id="pale" min="0" max="100" value="45"></label>
     <p class="tip">Add a face chart you made or have permission to use, and credit the artist when you post.</p>
   </section>
 </main>
+<div class="more">
 <section class="uni"><div>
   <div><h2>From face chart to your face</h2>
   <p>Most makeup filters come with fixed looks. This one also wears the goth face charts you add yourself.</p></div>
@@ -132,6 +127,7 @@ header{flex:none;display:flex;align-items:center;justify-content:space-between;g
   <p>This is a free, non-commercial project. Your photos, camera and designs stay in your browser and are never uploaded to or stored on a server.</p>
   <p>Fonts are used under the <a href="../fonts/OFL.txt">SIL Open Font License</a>. Face tracking by MediaPipe, under the <a href="engine/NOTICE.txt">Apache License 2.0</a>.</p>
 </footer>
+</div>
 <video id="video" playsinline muted></video>
 <dialog id="hold"><img id="holdimg" alt="Your finished image"><p id="holdmsg"></p><div class="row"><button id="holds" class="main">Save image</button><button id="holdsh">Share</button><button id="holdx">Close</button></div></dialog>
 <dialog id="fit"><p>Drag the dots until the blue lines sit on the eyes, nose and lips.</p><div id="dots"><canvas id="achart"></canvas></div><div class="row"><button id="fitok" class="main">Done</button><button id="fitback">Start over</button></div></dialog>
@@ -139,6 +135,6 @@ header{flex:none;display:flex;align-items:center;justify-content:space-between;g
 <script>{ const $ = id => document.getElementById(id); { const mk = (w, h, fn) => { const p = new FramePen(7); fn(p); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" aria-hidden="true"><mask id="o${w}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}">${p.layers.map(([t, d]) => `<path fill="${t === 'b' ? '#000' : '#fff'}" d="${d}"/>`).join('')}</mask><rect width="${w}" height="${h}" fill="#efe9e4" mask="url(#o${w})"/></svg>`; };
   $('orn').innerHTML = mk(760, 120, p => { p.mirror(760, () => { p.vine(338, 66, Math.PI + .28, 190, -4.2, 6, 2, 1); p.vine(340, 58, Math.PI - .5, 120, 4.4, 5, 1, 1); p.blade(330, 62, Math.PI, 310, 9, 0); p.star(150, 62, 18, 11); p.bead(84, 62, 3.4); p.bead(66, 62, 2.4); }); p.skull(380, 56, .36); }); }
 if (location.protocol === 'file:') document.querySelectorAll('.site a,.home').forEach(a => a.href = a.href.replace(/\/$/, '/index.html')); }</script>
-<script src="engine/canon.js"></script><script src="engine/face_mesh.js"></script><script src="designs.js?v=cac840b8"></script><script src="doll.js?v=9caa3ded"></script><script src="app.js?v=3dd28f2e"></script>
+<script src="engine/canon.js"></script><script src="engine/face_mesh.js"></script><script src="designs.js?v=cac840b8"></script><script src="../dock.js?v=51dd4018"></script><script src="doll.js?v=9caa3ded"></script><script src="app.js?v=334238d2"></script>
 </body>
 </html>
