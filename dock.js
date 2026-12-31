@@ -16,9 +16,12 @@ const ICON = {
   size: '<path d="M7 2v15h15M2 7h15v15"/>',
   mood: '<path d="M19.5 14.500A8.5 8.5 0 1 1 10 4a7 7 0 0 0 9.5 10.500z"/>',
   zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.500L21 21M7.5 10.500h6M10.5 7.500v6"/>',
-  fit: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
   grain: '<g stroke-width="2.4"><path d="M5 5h0M12 5h0M19 5h0M8.5 8.500h0M15.5 8.500h0M5 12h0M12 12h0M19 12h0M8.5 15.500h0M15.5 15.500h0M5 19h0M12 19h0M19 19h0"/></g>',
   vignette: '<rect x="3" y="5" width="18" height="14"/><ellipse cx="12" cy="12" rx="6" ry="4.5"/>',
+  full: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  unfull: '<path d="M6 6l12 12M18 6L6 18"/>',
+  gallery: '<rect x="3" y="6" width="14" height="13" rx="1"/><path d="M3.5 17l4-4 3 2.5 2.5-2 4 3.5"/><path d="M19.5 2.500v6M16.5 5.500h6"/>',
+  fit: '<circle cx="12" cy="12" r="8.5"/><path d="M8 12h8"/>',
   save: '<path d="M12 4v11M7.5 11l4.5 4.5 4.5-4.500M4 20h16"/>',
   camera: '<path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.7"/>',
   before: '<rect x="3" y="5" width="18" height="14"/><path d="M12 3v18"/><path d="M12 5h9v14h-9z" fill="currentColor" opacity=".45"/>',
@@ -30,9 +33,9 @@ const ICON = {
   pale: '<path d="M12 3c5 0 7 3.5 7 8 0 5-3.5 10-7 10z" fill="currentColor"/><path d="M12 3c-5 0-7 3.5-7 8 0 5 3.5 10 7 10"/>',
   eye: '<path d="M2.5 12c5-7 14-7 19 0-5 7-14 7-19 0z"/><circle cx="12" cy="12" r="3.2"/>',
 };
-window.Dock = ({ tabs, bar }) => {
+window.Dock = ({ tabs, over, full }) => {
   const small = matchMedia('(max-width:860px)'), body = document.body, q = s => document.querySelector(s), el = (tag, cls) => Object.assign(document.createElement(tag), { className: cls || '' });
-  const nav = el('nav', 'dock'), top = el('div', 'dock-tabs'), subs = el('div', 'dock-subs'), low = el('div', 'dock-bar'); nav.setAttribute('aria-label', 'Tools'); nav.append(top, subs, low);
+  const nav = el('nav', 'dock'), top = el('div', 'dock-tabs'), subs = el('div', 'dock-subs'), low = el('div', 'dock-over'); nav.setAttribute('aria-label', 'Tools'); nav.append(top, subs);
   const face = (b, i) => { b.type = 'button'; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[i.icon]}</svg><span></span>`; b.lastChild.textContent = i.label; return b; };
   // a menu button that stands in for one on the page follows its state
   const link = (b, i) => { const t = q(i.press); const same = () => { b.disabled = !!t.disabled; if (t.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', t.getAttribute('aria-pressed')); if (i.follow) b.lastChild.textContent = i.follow(t); b.classList.toggle('hot', !!i.hot && q(i.hot).classList.contains('main')); }; same();
@@ -44,7 +47,14 @@ window.Dock = ({ tabs, bar }) => {
   const go = (id, show) => { const t = tabs.find(t => t.id === id); if (tab !== id) { tab = id; body.dataset.tab = t.page ? 'copy' : id; for (const b of top.children) b.setAttribute('aria-pressed', b.dataset.t === id);
       subs.replaceChildren(...(t.items || []).map(i => { const b = face(el('button'), i); if (i.press) return link(b, i); b.dataset.o = i.open; b.setAttribute('aria-expanded', false); b.onclick = () => open(sub === i.open ? '' : i.open); return b; })); subs.scrollLeft = 0; } open(show ?? t.start ?? ''); };
   top.append(...tabs.map(t => { const b = el('button'); b.type = 'button'; b.dataset.t = t.id; b.textContent = t.label; b.onclick = () => go(t.id); return b; }));
-  low.append(...bar.map(side => { if (!Array.isArray(side)) { const b = link(face(el('button', 'go'), side), side); b.classList.add('go'); return b; } const d = el('div'); d.append(...side.map(i => link(face(el('button'), i), i))); return d; }));
+  // small round buttons on the picture; the last word is only for screen readers and tooltips
+  const round = i => { const b = face(el('button', i.main ? 'go' : ''), i); b.ariaLabel = b.title = i.label; return b; };
+  // whole picture, no menus: the browser's own full screen where it exists, the full window everywhere else
+  const wide = round({ label: 'Full screen', icon: 'full' }), D = document, root = D.documentElement, isFull = () => body.classList.contains('full');
+  const setFull = on => { if (on === isFull()) return; body.classList.toggle('full', on); wide.querySelector('svg').innerHTML = ICON[on ? 'unfull' : 'full']; wide.ariaLabel = wide.title = on ? 'Close full screen' : 'Full screen'; open(on ? '' : sub); full?.(on);
+    try { const p = on ? root.requestFullscreen?.({ navigationUI: 'hide' }) : D.fullscreenElement && D.exitFullscreen(); p?.catch?.(() => {}); } catch {} setTimeout(() => dispatchEvent(new Event('resize')), 60); };
+  wide.classList.add('wide'); wide.onclick = () => setFull(!isFull()); D.addEventListener('fullscreenchange', () => { if (!D.fullscreenElement) setFull(false); }); addEventListener('keydown', e => e.key === 'Escape' && setFull(false)); small.addEventListener('change', () => setFull(false));
+  low.append(...over.map(i => i === 'full' ? wide : link(round(i), i))); q('.stage').append(low);
   body.append(nav); document.addEventListener('input', e => e.target.type === 'range' && values()); go(tabs[0].id);
   return { go, values, hide: () => small.matches && open(''), small };
 };
