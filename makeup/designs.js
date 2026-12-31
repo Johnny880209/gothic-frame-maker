@@ -71,6 +71,30 @@ const D = {
       g.fillStyle = INK; under(g, 8); [[482, 418, 5], [494, 500, 9], [507, 446, 5], [520, 588, 11], [534, 476, 6], [546, 542, 9], [560, 432, 5], [574, 486, 7]].forEach(([x, y, w], i) => { const s = i % 2 ? 5 : -4, p = bez([x, 350], [x + s, 350 + (y - 350) * .35], [x - s, 350 + (y - 350) * .7], [x + s * .4, y]); ribbon(g, p, t => w * (.95 - .55 * t) + (i % 3 === 0 ? 1.4 * Math.sin(t * 11) : 0)); g.beginPath(); g.ellipse(x + s * .4, y, w * .42, w * .8, 0, 0, TAU); g.fill(); });
       smoke(g, 612, 262, 70, 26, .35, '0,0,0', -.5); });
     smoke(g, 470, 622, 70, 20, .55, '40,0,8', .22); lips(g, '#120306', '#2a040b'); } },
+  vesper: { name: 'Vesper', iris: '#b8741a', draw(g) {
+    both(g, g => { smoke(g, 548, 270, 150, 74, .5, '0,0,0', -.25); smoke(g, 450, 366, 22, 110, .26, '0,0,0', .06); smoke(g, 640, 500, 50, 124, .34, '0,0,0', .5); smoke(g, 520, 360, 70, 24, .5);
+      // an open bat wing: knuckle above the brow, tip at the temple, scallops back to the eye
+      g.fillStyle = INK; const wing = new Path2D('M448 372 C452 344 446 306 440 268 C462 250 508 214 556 176 C560 188 566 196 576 200 C614 190 656 192 694 212 C668 232 656 254 658 286 C638 278 622 284 616 304 C628 318 640 334 646 358 C628 350 612 352 604 366 C598 372 594 380 592 392 C584 376 572 368 558 368 C552 374 550 382 550 392 C542 378 530 370 516 368 C510 372 508 378 507 386 C498 372 484 362 472 352 C462 354 454 362 448 372Z M471 342 C488 354 500 357 520 357 C542 357 558 351 569 340 C554 328 538 324 520 324 C500 324 484 331 471 342Z'); g.fill(wing, 'evenodd');
+      // the finger bones are left as bare skin
+      g.save(); g.clip(wing, 'evenodd'); g.fillStyle = '#fff'; const k = [560, 202]; [[[620, 214], [664, 208], [694, 212]], [[600, 232], [634, 254], [658, 286]], [[584, 250], [604, 274], [616, 304]]].forEach(([a, b, e]) => ribbon(g, bez(k, a, b, e), t => 4.6 - 2.6 * t)); ribbon(g, bez([462, 272], [488, 262], [530, 232], [552, 206]), t => 3.6 * Math.sin(Math.PI * t) + .8); g.restore();
+      g.fillStyle = INK; taper(g, [556, 178], [554, 166], [560, 156], [570, 150], 8); lash(g, upper, 7, t => 14 + 12 * t, t => -2 + t, 4, .2, .9); });
+    // a thin moon with three falling drops
+    g.fillStyle = INK; dot(g, 400, 176, 38); g.fillStyle = '#fff'; dot(g, 400, 160, 34); g.fillStyle = INK; for (const [y, h] of [[228, 9], [252, 7], [271, 5]]) fill(g, `M400 ${y - h} L${400 + h * .5} ${y} L400 ${y + h * 1.3} L${400 - h * .5} ${y}Z`);
+    const q = g.createLinearGradient(0, 566, 0, 650); q.addColorStop(0, '#0a0405'); q.addColorStop(.5, '#2c0508'); q.addColorStop(1, '#5a0a10'); lips(g, INK, q); g.fillStyle = INK; both(g, g => { taper(g, [440, 640], [441, 654], [440, 664], [436, 684], 9); smoke(g, 492, 624, 40, 16, .4, '0,0,0', -.3); }); } },
+  porcelain: { name: 'Porcelain', iris: '#7d5bb5', draw(g) {
+    const crack = (p, w, n = 0) => { const q = []; for (let i = 0; i < p.length - 1; i++) { const [a, b] = [p[i], p[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.max(1, Math.round(l / 17)); for (let j = 0; j < m; j++) { const t = j / m, s = j ? ((Math.sin((i * 7 + j * 13 + n) * 12.9898) * 43758.5453) % 1) * 5.5 : 0; q.push([a[0] + (b[0] - a[0]) * t - (b[1] - a[1]) / l * s, a[1] + (b[1] - a[1]) * t + (b[0] - a[0]) / l * s]); } } q.push(p[p.length - 1]); ribbon(g, q, t => w * (1 - t) ** .7 + .7); };
+    both(g, g => { smoke(g, 532, 286, 122, 66, .95, '84,36,132', -.12); smoke(g, 470, 322, 46, 56, .55, '84,36,132'); smoke(g, 530, 378, 92, 40, .62, '84,36,132'); smoke(g, 528, 318, 72, 26, .75, '16,4,26'); smoke(g, 596, 486, 74, 52, .3, '150,40,96', -.2);
+      g.fillStyle = INK; liner(g, 640, 292, 13, 12); under(g, 6); lash(g, upper, 8, t => 28 + 12 * t, t => -2.15 + t * 1.15, 6, .08, .95);
+      // painted doll lashes, set apart below the eye
+      [[486, 366, 1.86, 30], [506, 371, 1.68, 40], [528, 373, 1.5, 47], [551, 370, 1.3, 44], [573, 362, 1.1, 36]].forEach(([x, y, a, l]) => { const e = [x + Math.cos(a) * l, y + Math.sin(a) * l]; taper(g, [x, y], [x + (e[0] - x) * .3, y + l * .3], [x + (e[0] - x) * .7, y + l * .66], e, 7); });
+      leaf(g, [452, 252], [486, 204], [556, 186], [628, 222], 8); });
+    // the broken temple: a missing piece, its inner edge, and cracks running from it
+    g.fillStyle = '#1c0f26'; fill(g, 'M574 96 L612 118 L650 160 L664 204 L640 196 L622 206 L606 178 L588 170 L592 140Z'); g.fillStyle = INK; fill(g, 'M584 106 L612 124 L646 164 L656 194 L640 186 L624 194 L612 170 L598 162 L602 138Z');
+    crack([[590, 170], [560, 184], [548, 214], [520, 236], [512, 270]], 5.5, 3); crack([[549, 212], [566, 232], [560, 256]], 3.4, 5); crack([[592, 140], [548, 132], [506, 146], [462, 138], [434, 164], [424, 200], [398, 226], [402, 262]], 5, 9); crack([[424, 200], [446, 214], [452, 238]], 3, 7); crack([[508, 146], [494, 172], [470, 186]], 3, 2); crack([[624, 204], [640, 244], [632, 282], [656, 322], [650, 372]], 5, 11); crack([[634, 282], [612, 302]], 3, 4);
+    // and one from the other cheek to the mouth
+    crack([[132, 508], [176, 500], [204, 524], [244, 526], [272, 566], [300, 590]], 6, 7); crack([[204, 524], [212, 560], [238, 590], [234, 622]], 4, 1); crack([[244, 526], [262, 500], [256, 470]], 3.4, 8); crack([[176, 500], [186, 470], [172, 444]], 3.2, 6);
+    const q = g.createLinearGradient(0, 562, 0, 652); q.addColorStop(0, '#1a0626'); q.addColorStop(.55, '#4b1a6b'); q.addColorStop(1, '#2a0c3e');
+    lips(g, INK, q); both(g, g => { dot(g, 566, 446, 3.6); dot(g, 582, 456, 2.5); }); } },
 };
 
 window.DOLL = { lm: L, W, H };
